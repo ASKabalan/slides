@@ -875,6 +875,11 @@ body.talks-page #listing-phd .quarto-grid-item p.card-img-top > img {
   object-fit: contain;
 }
 
+// Landing page: the Euclid card shows its whole pipeline figure instead of a crop
+body.talks-page .quarto-grid-item p.card-img-top > img[src*="2026_12_Euclid/"] {
+  object-fit: contain;
+}
+
 // Landing page: every talk card has rounded corners and a thicker border
 body.talks-page .quarto-grid-item {
   border-width: 3px;
