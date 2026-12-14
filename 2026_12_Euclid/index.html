@@ -1,0 +1,2256 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-html/tabby.min.js"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.11.9">
+
+  <meta name="author" content="Wassim Kabalan">
+  <meta name="author" content="François Lanusse">
+  <meta name="author" content="Alexandre Boucaud">
+  <meta name="author" content="Natalia Porqueres">
+  <title>Differentiable forward modelling for field-level inference in Stage IV weak lensing surveys</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../site_libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="../site_libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-85578b806de502c56ee6a8f711b5162c.css">
+  <link href="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="../site_libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" data-background-image="figures/euclid_spacecraft_abell2390.png" data-background-opacity="0.4" data-background-position="right bottom" data-background-size="cover" data-hide-chrome="true" data-notes="<p><em>About 30 s</em></p>
+<p>Thank you for the opportunity to present my paper, <strong>Differentiable forward modelling for field-level inference in Stage IV weak lensing surveys</strong>, with François Lanusse, Alexandre Boucaud and Natalia Porqueres.</p>
+<p>I did this work in the <strong>last year of my PhD</strong>, at <strong>APC in Paris</strong>. I am now a <strong>research associate</strong> at the <strong>Alan Turing Institute</strong> in London.</p>
+<p>To set the stage, let me start with something you all know very well.</p>" data-visibility="uncounted" class="center">
+<div style="background: rgba(250, 247, 240, 0.88); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 18px; padding: 26px 42px 26px; margin: 0 auto; width: 980px; box-sizing: border-box; box-shadow: 0 10px 36px rgba(0, 0, 0, 0.3); text-align: left;">
+  <p style="margin: 0; font-size: 0.72em; font-weight: 600; color: #521463;">Euclid Consortium, December 2026</p>
+  <div style="width: 56px; height: 3px; border-radius: 2px; background: #C2560A; margin: 8px 0 14px;"></div>
+  <h1 class="title" style="margin: 0; text-align: left; font-size: calc(0.8 * var(--r-heading1-size));">Differentiable forward modelling for field-level inference in Stage IV weak lensing surveys</h1>
+  <p class="subtitle" style="margin: 0.4em 0 0; font-style: italic; font-size: 0.8em; color: #6E6E6E;">arXiv:2612.00177</p>
+</div>
+<div style="display: flex; justify-content: center; align-items: center; gap: 56px; margin: 40px auto; width: fit-content; padding: 14px 40px; border-radius: 18px; background: rgba(250, 247, 240, 0.88); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: 0 10px 36px rgba(0, 0, 0, 0.3);">
+  <img src="assets/Logos/APC.png" style="height: 80px; margin: 0;">
+  <img src="assets/Logos/AstroDeep-2.png" style="height: 150px; margin: 0;">
+  <img src="assets/Logos/cosmostat.png" style="height: 80px; margin: 0;">
+</div>
+<div style="background: rgba(250, 247, 240, 0.88); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 18px; padding: 18px 36px 16px; margin: 0 auto; width: fit-content; max-width: 960px; box-shadow: 0 10px 36px rgba(0, 0, 0, 0.3); text-align: center;">
+  <p style="margin: 0; font-size: 0.85em;"><span style="color: #C2560A; font-weight: 700;">Wassim Kabalan</span><span style="color: #2E2E2E; margin-left: 0.7em;"><span style="display: inline-block; vertical-align: top; text-align: left;">PhD Université Paris Cité, APC/CNRS<br><span style="font-size: 0.85em;">Research Associate at The Alan Turing Institute</span></span></span></p>
+  <p style="margin: 0.4em 0 0; font-size: 0.62em; color: #6E6E6E;"><span style="color: #2E2E2E; font-weight: 600;">François Lanusse</span>, <span style="color: #2E2E2E; font-weight: 600;">Alexandre Boucaud</span>, <span style="color: #2E2E2E; font-weight: 600;">Natalia Porqueres</span></p>
+</div>
+<p style="margin: 36px 0 0; text-align: center; font-size: 0.65em;"><span style="display: inline-block; padding: 6px 18px; border-radius: 10px; background: rgba(250, 247, 240, 0.9); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25); color: #6E6E6E;">slides at <a href="https://askabalan.github.io/slides/2026_12_Euclid/" style="margin-left: 0.4em; color: #C2560A; text-decoration: underline;">askabalan.github.io/slides/2026_12_Euclid</a></span></p>
+<p style="margin: 10px 0 0; text-align: left; font-size: 0.42em; font-weight: 600; color: #767676; text-shadow: 0 0 3px #faf7f0, 0 0 3px #faf7f0;">Euclid: ESA/C. Carreau · Abell 2390: ESA/Euclid/Euclid Consortium/NASA, image processing by J.-C. Cuillandre (CEA Paris-Saclay), G. Anselmi, CC BY-SA 3.0 IGO</p>
+</section>
+<section>
+<section id="from-model-to-observation-weak-gravitational-lensing" class="title-slide slide level1 center" data-notes="<p><em>5 s</em></p><p>How do we go from <strong>weak lensing data</strong> to <strong>cosmology</strong>?</p>">
+<h1>From model to observation: weak gravitational lensing</h1>
+
+</section>
+<section id="from-shear-to-cosmology" class="slide level2">
+<h2>From shear to cosmology</h2>
+<aside class="notes">
+<p><em>About 1 min · 2 clicks</em></p>
+<p>This is the <strong>classical pipeline</strong>. On the data side, we measure the <strong>galaxy shapes</strong>, which give us the <strong>shear</strong>. With the inverse <strong>Kaiser–Squires</strong> relation, we obtain a <strong>convergence map</strong> in each tomographic bin, and we measure its <strong>angular power spectrum</strong>.</p>
+<p><em>▸ Click 1/2</em></p>
+<p>On the theory side, we start from the <strong>cosmological parameters</strong>, such as the amount of matter. We compute the theoretical <strong>matter power spectrum</strong>, and we project it with the <strong>Limber approximation</strong> and the <strong>lensing kernels</strong> into a <strong>predicted C_ℓ</strong>.</p>
+<p><em>▸ Click 2/2</em></p>
+<p>By comparing the measured and the predicted spectra, we <strong>infer the cosmology</strong>. This traditional analysis <strong>compresses the maps</strong> into angular power spectra, what we call the <strong>two-point correlation function</strong>.</p>
+<p>This compression keeps only <strong>part of the information</strong> in the maps.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="grid bare" style="--cols: 62px 125px 50px 176px 70px 150px 50px 140px 150px; grid-template-rows: 300px 50px 190px; justify-content: start; --gap: 2px; --row-gap: 0; margin-top: 0.2em;">
+<div style="font-size: 0.6em; font-weight: 700; letter-spacing: 0.05em; color: #C2560A;">
+<p>DATA</p>
+</div>
+<div class="cell">
+<p><img data-src="PhD/3_observation/weaklensing/03_convergence_shear/galaxy_shapes_vertical.png" style="width: 82px;"></p>
+<p><span class="caption" style="--cap-size: 0.62em; --cap-lh: 1.2; margin-top: 0.15em;">galaxy<br>
+shapes</span></p>
+</div>
+<div style="text-align: center; line-height: 0;">
+<p><span class="arrow" style="--len: 50px; --w: 4px; --head: 18px;"></span></p>
+</div>
+<div class="cell">
+<p><img data-src="PhD/3_observation/weaklensing/06_kaiser_squires/gamma1.gif" class="screen-only" style="width: 150px;"> <img data-src="PhD/3_observation/weaklensing/06_kaiser_squires/gamma1.png" class="print-only" style="width: 150px;"></p>
+<p><span class="caption" style="--cap-size: 0.62em; --cap-lh: 1.2; margin-top: 0.15em;">shear <span class="math inline">\(\gamma_1, \gamma_2\)</span></span></p>
+</div>
+<div style="text-align: center;">
+<p><span style="display: block; font-size: 0.55em; color: #6E6E6E; line-height: 1.15; margin-bottom: 3px;">Inverse Kaiser–Squires</span></p>
+<p><span class="arrow" style="--len: 64px; --w: 4px; --head: 18px;"></span></p>
+</div>
+<div class="cell">
+<p><img data-src="PhD/3_observation/weaklensing/06_kaiser_squires/kappa.gif" class="screen-only" style="width: 140px;"> <img data-src="PhD/3_observation/weaklensing/06_kaiser_squires/kappa.png" class="print-only" style="width: 140px;"></p>
+<p><span class="caption" style="--cap-size: 0.62em; --cap-lh: 1.2; margin-top: 0.15em;">convergence <span class="math inline">\(\kappa\)</span> per bin</span></p>
+</div>
+<div style="text-align: center; line-height: 0;">
+<p><span class="arrow" style="--len: 50px; --w: 4px; --head: 18px;"></span></p>
+</div>
+<div style="border: 2px solid #C2560A; border-radius: 10px; padding: 0.4em 0.45em; font-size: 0.72em; line-height: 1.35; background: #FFFFFF; text-align: center;">
+<p>measured<br>
+<span class="math inline">\(\hat C_\ell^{\,ij}\)</span></p>
+</div>
+<div style="grid-column: 1 / 9; height: 1px;">
+
+</div>
+<div class="fragment" data-fragment-index="1" style="font-size: 0.6em; font-weight: 700; letter-spacing: 0.05em; color: #521463; text-align: center;">
+<p>THEORY</p>
+</div>
+<div class="fragment" data-fragment-index="1" style="border: 2px solid #521463; border-radius: 10px; padding: 0.4em 0.45em; font-size: 0.72em; line-height: 1.35; background: #FFFFFF; text-align: center; white-space: nowrap;">
+<p><span class="math inline">\(\theta = (\Omega_\mathrm{m}, \dots)\)</span></p>
+</div>
+<div class="fragment" data-fragment-index="1" style="text-align: center; line-height: 0;">
+<p><span class="arrow" style="--len: 50px; --w: 4px; --head: 18px;"></span></p>
+</div>
+<div class="cell fragment" data-fragment-index="1">
+<p><img data-src="PhD/3_observation/weaklensing/07_matter_spectrum/pk_lin_nl_plain.svg" style="width: 172px;"></p>
+<p><span class="caption" style="--cap-size: 0.62em; --cap-lh: 1.2; margin-top: 0.15em;">matter spectrum <span class="math inline">\(P(k, z)\)</span></span></p>
+</div>
+<div class="fragment" data-fragment-index="1" style="text-align: center; grid-column: span 3;">
+<p><span style="display: block; font-size: 0.55em; color: #6E6E6E; line-height: 1.15; margin-bottom: 3px;">Limber, with the lensing kernels <span class="math inline">\(q_i(\chi)\)</span></span></p>
+<p><span class="arrow" style="--len: 250px; --w: 4px; --head: 18px;"></span></p>
+</div>
+<div class="fragment" data-fragment-index="1" style="border: 2px solid #521463; border-radius: 10px; padding: 0.4em 0.45em; font-size: 0.72em; line-height: 1.35; background: #FFFFFF; text-align: center;">
+<p>predicted<br>
+<span class="math inline">\(C_\ell^{\,ij}(\theta)\)</span></p>
+</div>
+<div class="row flat fragment" data-fragment-index="2" style="grid-column: 9; grid-row: 1 / 4; align-self: start; margin-top: 150px; height: 295px; --gap: 0;">
+<p><img data-src="PhD/3_observation/weaklensing/07_matter_spectrum/compare_bracket.svg" style="width: 30px; height: 295px; flex: none;"></p>
+<div style="border: 2px solid #2E2E2E; border-radius: 10px; padding: 0.5em 0.6em; font-size: 0.75em; line-height: 1.35; background: #FFFFFF; text-align: center; margin-left: 6px;">
+<p>compare<br>
+↓<br>
+<span style="color: #C2560A; font-weight: 700;">infer <span class="math inline">\(\theta\)</span></span></p>
+</div>
+</div>
+</div>
+<div class="fragment" data-fragment-index="2">
+<div class="solutionbox" style="margin-top: 0.3em;">
+<div class="solutionbox-body" style="font-size: 0.8em;">
+<ul>
+<li>In traditional anaysis we compress the maps into <span class="kw">angular power spectra <span class="math inline">\(C_\ell\)</span></span>.</li>
+<li>This is called a <span class="kw">two-point correlation function (2PCF)</span></li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<section id="beyond-the-two-point-function" class="slide level2">
+<h2>Beyond the two-point function</h2>
+<aside class="notes">
+<p><em>About 2 min · 5 clicks</em></p>
+<p>To see the limitation of the two-point correlation function, here are two fields. On the left, the <strong>cosmic web</strong>, a <strong>non-Gaussian</strong>, non-linear field. On the right, a <strong>Gaussian</strong> field.</p>
+<p><em>▸ Click 1/5</em></p>
+<p>These two fields look <strong>nothing alike</strong>, but they have <strong>exactly the same power spectrum</strong>.</p>
+<p><em>▸ Click 2/5</em></p>
+<p>The two-point correlation function captures only the <strong>Gaussian features</strong> of a field. The <strong>non-Gaussian information</strong> is lost in the compression.</p>
+<p><em>▸ Click 3/5</em></p>
+<p>To go beyond the two-point correlation function, we use <strong>simulations</strong>. A <strong>forward model</strong> A predicts the data <strong>d-hat</strong> from the <strong>initial conditions s</strong> and the <strong>cosmology θ</strong>, and a <strong>likelihood</strong> compares this prediction with the data.</p>
+<p>We can do this in two ways. In <strong>implicit inference</strong>, also called simulation-based inference, the simulator is a <strong>black box</strong> that marginalises over the nuisance parameters. We compress its output into <strong>summary statistics</strong>, such as higher-order statistics, and we learn the likelihood or the posterior from simulations.</p>
+<p><em>▸ Click 4/5</em></p>
+<p>In <strong>explicit inference</strong>, we write the likelihood of the <strong>full field</strong>, and we infer the <strong>cosmology</strong> and the <strong>initial conditions jointly</strong>.</p>
+<p><em>▸ Click 5/5</em></p>
+<p>Explicit inference is <strong>more interpretable</strong> than implicit inference, but it comes at a <strong>higher computational cost</strong>. For such <strong>high-dimensional</strong> problems, we need <strong>differentiable likelihoods</strong>. Per independent sample, a random walk needs of order <strong>d</strong> likelihood evaluations, where d is the <strong>number of parameters</strong>: millions to billions for the initial conditions. <strong>Hamiltonian Monte Carlo</strong>, which requires a <strong>differentiable likelihood</strong>, scales as <strong>d to the one quarter</strong>.</p>
+<p>Why do we need this now? The two-point function already limits <strong>current surveys</strong>.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="r-stack">
+<div class="fragment fade-out" data-fragment-index="3" style="width: 100%;">
+<div class="r-stack">
+<div class="columns" style="width: 100%;">
+<div class="column" style="width: 50%; text-align: center;">
+<p><img data-src="PhD/3_observation/weaklensing/08_two_point_limits/cosmic_web.gif" class="screen-only" style="margin: 0.4em 0 0;" width="265"> <img data-src="PhD/3_observation/weaklensing/08_two_point_limits/cosmic_web.png" class="print-only" style="margin: 0.4em 0 0;" width="265"></p>
+<p><span style="font-size: 0.75em;">the cosmic web, <span class="kw">non-Gaussian</span></span></p>
+</div><div class="column" style="width: 50%; text-align: center;">
+<p><img data-src="PhD/3_observation/weaklensing/08_two_point_limits/gaussian.gif" class="screen-only" style="margin: 0.4em 0 0;" width="265"> <img data-src="PhD/3_observation/weaklensing/08_two_point_limits/gaussian.png" class="print-only" style="margin: 0.4em 0 0;" width="265"></p>
+<p><span style="font-size: 0.75em;">a <span class="kw">Gaussian</span> field</span></p>
+</div></div>
+<div class="figcadre fragment" data-fragment-index="1" style="width: 40%; margin-top: 11.5em;">
+<div class="figcadre-body">
+<p><img data-src="PhD/3_observation/weaklensing/08_two_point_limits/cl_overlay.svg" style="margin: 0.4em 0 0;;width:100.0%"></p>
+</div>
+</div>
+</div>
+<div class="fragment" data-fragment-index="2" style="width: 100%;">
+<div class="solutionbox">
+<div class="solutionbox-body" style="font-size: 0.85em;">
+<ul>
+<li>The 2PCF captures only the <span class="kw">Gaussian features</span> of a field</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="fragment fade-in" data-fragment-index="3" style="width: 100%;">
+<div class="grid" style="--cols: auto auto; --gap: 2em; --align: center; justify-content: center; margin: 0.2em 0 0.3em;">
+<div class="eqbox" style="--eq-size: 0.85em; --eq-math-margin: 0.1em 0; --eq-pad: 0.2em 1em; margin: 0; text-align: center;">
+<p><span class="math display">\[\hat{\mathbf{d}} = \mathcal{A}(\mathbf{s},\boldsymbol\theta)\]</span></p>
+</div>
+<div class="eqbox" style="--eq-size: 0.85em; --eq-math-margin: 0.1em 0; --eq-pad: 0.2em 1em; margin: 0; text-align: center;">
+<p><span class="math display">\[-\ln\mathcal{L}(\boldsymbol\theta,\mathbf{s}) \;\propto\; \frac{\lVert \hat{\mathbf{d}} - \mathbf{d} \rVert_2^2}{\sigma^2}\]</span></p>
+</div>
+</div>
+<div class="grid" style="--cols: 1.3fr 1.3fr 1.4fr; --gap: 1.2em; --align: center;">
+<div style="text-align: center;">
+<p><span class="kw2">Implicit inference</span></p>
+<p><img data-src="PhD/4_inference/02_forward_modelling/implicit.svg" style="margin: 0.1em auto 0;;width:100.0%"></p>
+</div>
+<div class="fragment" data-fragment-index="4" style="text-align: center;">
+<p><span class="kw">Explicit inference</span></p>
+<p><img data-src="PhD/4_inference/02_forward_modelling/explicit.svg" style="margin: 0.1em auto 0;;width:100.0%"></p>
+</div>
+<div style="align-self: start;">
+<div class="fragment" data-fragment-index="4">
+<p><span class="kw2">Joint probabilistic modelling</span></p>
+<div class="eqbox" style="--eq-math-margin: 0.25em 0; --eq-pad: 0.15em 0.6em; width: fit-content; max-width: 100%; box-sizing: border-box; margin: 0.3em 0 0; --eq-size: 0.72em; --eq-border: #521463;">
+<p><span class="math display">\[p(\boldsymbol\theta,\mathbf{s}\mid\mathbf{d}) \;\propto\; \underbrace{p(\mathbf{d}\mid\mathbf{s},\boldsymbol\theta)}_{\text{likelihood}}\;\underbrace{p(\mathbf{s}\mid\boldsymbol\theta)}_{\text{latent prior}}\;\underbrace{p(\boldsymbol\theta)}_{\text{prior}}\]</span></p>
+</div>
+</div>
+<div class="fragment" data-fragment-index="5">
+<div class="solutionbox">
+<div class="solutionbox-body" style="font-size: 0.9em;">
+<ul>
+<li>Explicit inference is more <span class="kw">interpretable</span> than its implicit counterpart, but it comes at a <span class="kw">higher computational cost</span></li>
+<li>For high-dimensional problems, <span class="kw">differentiable likelihoods</span> are required: likelihood evaluations per independent sample, random walk <span class="math inline">\(\sim\)</span> <span class="kw2"><span class="math inline">\(d\)</span></span>, HMC <span class="math inline">\(\sim\)</span> <span class="kw2"><span class="math inline">\(d^{1/4}\)</span></span> <span class="credit">Neal (2011); Beskos et al.&nbsp;(2013)</span></li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="two-point-degeneracy" class="slide level2">
+<h2>Limitation of the two-point analysis</h2>
+<aside class="notes">
+<p><em>About 45 s · 1 click</em></p>
+<p>Here are the <strong>DES Y6</strong> cosmic shear constraints on <strong>Ω_m</strong>, the amount of matter in the Universe, and <strong>σ_8</strong>, the <strong>clumpiness</strong> of matter on 8 Mpc/h scales. The contours form a long <strong>degeneracy band</strong>: the two-point correlation function cannot constrain these two parameters <strong>separately</strong>.</p>
+<p><em>▸ Click 1/1</em></p>
+<p>To extract more information from our data, we need to go beyond the two-point function, to <strong>higher-order statistics</strong> and ultimately to the <strong>full field</strong>.</p>
+<p>For the <strong>full field</strong>, we need a <strong>differentiable forward model</strong> at <strong>Stage IV</strong> scale.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="figcadre" style="width: fit-content; margin: 0.2em auto 0;">
+<div class="figcadre-header">
+<p>DES Y6 cosmic shear (2026)</p>
+</div>
+<div class="figcadre-body" style="text-align: center;">
+<p><img data-src="PhD/3_observation/weaklensing/09_banana/des_y6_om_s8.svg" style="margin: 0;" height="410"></p>
+</div>
+</div>
+<p><span class="credit">DES Y6 cosmic shear, DES Collaboration (2026), arXiv:2602.10065, Fig. 3 · CMB: <em>Planck</em> 2018, ACT DR6 and SPT-3G, TT+TE+EE+lowE, no lensing</span></p>
+<div class="fragment">
+<div class="solutionbox" style="margin-top: 0.3em;">
+<div class="solutionbox-body" style="font-size: 0.8em;">
+<ul>
+<li>To extract more information from our cosmological data, we need to use <span class="kw">higher-order statistics</span></li>
+</ul>
+</div>
+</div>
+</div>
+</section></section>
+<section>
+<section id="a-differentiable-forward-model-for-stage-iv-surveys" class="title-slide slide level1 center" data-notes="<p><em>5 s</em></p><p>Here is how I built it.</p>">
+<h1>A differentiable forward model for Stage IV surveys</h1>
+
+</section>
+<section id="building-a-survey-level-differentiable-forward-model" class="slide level2">
+<h2>Building a survey-level differentiable forward model</h2>
+<aside class="notes">
+<p><em>About 40 s · 1 click</em></p>
+<p>Here is the whole forward model. From the <strong>cosmology</strong>, we draw the <strong>initial conditions</strong>. An <strong>N-body solver</strong> evolves them to the final <strong>density field</strong>. We paint the particles onto a stack of <strong>spherical density shells</strong>, the <strong>lightcone</strong>. Then we integrate the shells along the <strong>line of sight</strong> to get <strong>lensing maps</strong>, which we compare <strong>directly with the observations</strong>.</p>
+<p><em>▸ Click 1/1</em></p>
+<p>Let’s start with the <strong>N-body solver</strong>. We need a gravity solver that is <strong>fast</strong>, <strong>differentiable</strong>, and able to simulate a whole <strong>Stage IV survey volume</strong>.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="hl-host bare" style="margin-top: 0.1em;">
+<p><img data-src="PhD/5_contribution/fli/01_pipeline/pipeline.svg" style="display: block;" width="800"></p>
+<div class="hlbox fragment" data-fragment-index="1" style="--x: 22%; --y: 5%; --w: 42%; --h: 42%;">
+
+</div>
+</div>
+<div class="fragment" data-fragment-index="1">
+<div class="solutionbox">
+<div class="solutionbox-body">
+<p>A <span class="kw">fast</span> and <span class="kw">differentiable</span> gravity solver that can simulate <span class="kw">Stage IV survey volumes</span></p>
+</div>
+</div>
+</div>
+</section>
+<section id="the-gravity-solver-particle-mesh" class="slide level2">
+<h2>The gravity solver: particle mesh</h2>
+<aside class="notes">
+<p><em>About 1 min · 6 clicks</em></p>
+<p>A good candidate is the <strong>particle mesh</strong>, here with <strong>JaxPM</strong>. We <strong>paint</strong> the particles onto a <strong>mesh</strong> to get the density.</p>
+<p><em>▸ Click 1/6</em></p>
+<p>We go to <strong>Fourier space</strong> with an <strong>FFT</strong>, where we solve the <strong>Poisson equation</strong> by dividing by k².</p>
+<p><em>▸ Click 2/6</em></p>
+<p>An <strong>inverse FFT</strong> brings the <strong>potential</strong> back to real space.</p>
+<p><em>▸ Click 3/6</em></p>
+<p>Its gradient gives the <strong>forces</strong> on the mesh,</p>
+<p><em>▸ Click 4/6</em></p>
+<p>and we <strong>interpolate</strong> the forces back to the particles.</p>
+<p><em>▸ Click 5/6</em></p>
+<p>A <strong>kick</strong> updates the velocities from the forces, and a <strong>drift</strong> updates the positions from the velocities.</p>
+<p><em>▸ Click 6/6</em></p>
+<p>We repeat this until we reach today. This solver is <strong>fast</strong> and <strong>differentiable</strong>, but its accuracy is <strong>limited by the mesh resolution</strong>.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div style="display: flex; align-items: center; gap: 18px; margin-top: -0.2em;">
+<p><img data-src="assets/Logos/JaxLogo.png" style="height: 40px; margin: 0;"> <a href="https://github.com/DifferentiableUniverseInitiative/JaxPM"><img data-src="https://img.shields.io/badge/GitHub-JaxPM-blue?logo=github.png"></a></p>
+</div>
+<div class="r-stack bare" style="margin-top: 0.3em;">
+<p><img data-src="PhD/5_contribution/fli/03_pm/pm_0.png" class="fragment fade-out" style="width: 1000px;" data-fragment-index="1"></p>
+<p><img data-src="PhD/5_contribution/fli/03_pm/pm_1.png" class="fragment fade-in-then-out" style="width: 1000px;" data-fragment-index="1"></p>
+<p><img data-src="PhD/5_contribution/fli/03_pm/pm_2.png" class="fragment fade-in-then-out" style="width: 1000px;" data-fragment-index="2"></p>
+<p><img data-src="PhD/5_contribution/fli/03_pm/pm_3.png" class="fragment fade-in-then-out" style="width: 1000px;" data-fragment-index="3"></p>
+<p><img data-src="PhD/5_contribution/fli/03_pm/pm_4.png" class="fragment fade-in-then-out" style="width: 1000px;" data-fragment-index="4"></p>
+<p><img data-src="PhD/5_contribution/fli/03_pm/pm_5.png" class="fragment" style="width: 1000px;" data-fragment-index="5"></p>
+<p><img data-src="PhD/5_contribution/fli/03_pm/pm_run.gif" class="fragment screen-only" style="width: 1000px;" data-fragment-index="6"></p>
+<p><img data-src="PhD/5_contribution/fli/03_pm/pm_run_last.png" class="print-only" style="width: 1000px;"></p>
+</div>
+<p>Gravity through FFTs on a mesh: fast, differentiable, and <span class="kw">limited by the mesh resolution</span></p>
+</section>
+<section id="accuracy-of-the-particle-mesh" class="slide level2">
+<h2>Accuracy of the particle mesh</h2>
+<aside class="notes">
+<p><em>About 40 s · 5 clicks</em></p>
+<p>Here is a <strong>100 Mpc/h box</strong> at <strong>64³</strong>. On the left, its power spectrum compared with the <strong>halofit</strong> prediction. On the right, a slice of its density.</p>
+<p><em>▸ Click 1/5</em></p>
+<p>As we increase the <strong>mesh resolution</strong>,</p>
+<p><em>▸ Click 2/5</em></p>
+<p>the power spectrum gets <strong>closer and closer</strong> to the prediction,</p>
+<p><em>▸ Click 3/5</em></p>
+<p>on <strong>smaller and smaller scales</strong>,</p>
+<p><em>▸ Click 4/5</em></p>
+<p>up to <strong>256³</strong>, and the <strong>cosmic web</strong> gets <strong>sharper</strong>.</p>
+<p><em>▸ Click 5/5</em></p>
+<p>So the accuracy of a particle mesh is limited by the <strong>resolution of its mesh</strong>. At <strong>survey volume</strong>, the mesh we need <strong>no longer fits on a single GPU</strong>: a <strong>4096³</strong> simulation needs <strong>over three terabytes</strong>, far more than one GPU holds.</p>
+<p>Besides fast and differentiable, our solver must be <strong>scalable</strong>.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="r-stack">
+<p><img data-src="PhD/5_contribution/fli/04_accuracy/pm3d_frag_1.png" class="fragment fade-out" data-fragment-index="1" width="1000"></p>
+<p><img data-src="PhD/5_contribution/fli/04_accuracy/pm3d_frag_2.png" class="fragment fade-in-then-out" data-fragment-index="1" width="1000"></p>
+<p><img data-src="PhD/5_contribution/fli/04_accuracy/pm3d_frag_3.png" class="fragment fade-in-then-out" data-fragment-index="2" width="1000"></p>
+<p><img data-src="PhD/5_contribution/fli/04_accuracy/pm3d_frag_4.png" class="fragment fade-in-then-out" data-fragment-index="3" width="1000"></p>
+<p><img data-src="PhD/5_contribution/fli/04_accuracy/pm3d_frag_5.png" class="fragment fade-in" data-fragment-index="4" width="1000"></p>
+</div>
+<div class="fragment">
+<div class="solutionbox">
+<div class="solutionbox-body" style="font-size: 0.85em;">
+<ul>
+<li>The accuracy of a particle-mesh simulation is limited by the <span class="kw">resolution of its mesh</span></li>
+<li>At survey volume, a mesh with that resolution <span class="kw">does not fit on one GPU</span> (For <span class="math inline">\(4096^3\)</span> requires <span class="kw2">3.3 TB</span> of memory).</li>
+<li>We need a <span class="kw">scalable</span> gravity solver</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<section id="distributing-the-simulation" class="slide level2">
+<h2>Distributing the simulation</h2>
+<aside class="notes">
+<p><em>About 40 s</em></p>
+<p>For that, we developed <strong>jaxDecomp</strong>. We split the simulation box into <strong>pencils</strong>, a <strong>2D decomposition</strong> with one pencil per GPU. jaxDecomp provides <strong>distributed, differentiable 3D FFTs</strong> for the particle mesh. The software paper is <strong>accepted to JOSS</strong>.</p>
+<p>With this, the <strong>gravity solver</strong> is in place.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div style="display: flex; align-items: center; gap: 18px; margin-top: -0.2em;">
+<p><img data-src="assets/Logos/JaxLogo.png" style="height: 40px; margin: 0;"> <a href="https://github.com/DifferentiableUniverseInitiative/jaxDecomp"><img data-src="https://img.shields.io/badge/GitHub-jaxDecomp-blue?logo=github.png"></a> <a href="https://jaxdecomp.readthedocs.io/"><img data-src="https://img.shields.io/static/v1?label=docs&amp;message=https%3A%2F%2Fjaxdecomp.readthedocs.io&amp;color=blue&amp;logo=readthedocs"></a></p>
+</div>
+<div class="columns" style="display: flex; align-items: center; margin-top: 1em;">
+<div class="column" style="width:44%;">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="PhD/5_contribution/fli/05_distributed/pencils.svg" class="quarto-figure quarto-figure-center" style="margin: 0;;width:95.0%"></p>
+</figure>
+</div>
+</div><div class="column" style="width:56%;">
+<div class="solutionbox">
+<div class="solutionbox-body">
+<ul>
+<li>We split the box into <span class="kw">pencils</span>, one per GPU</li>
+<li><span class="kw">jaxDecomp</span> implements a <span class="kw">differentiable</span>, <span class="kw">distributed</span> FFT for the particle-mesh solver</li>
+</ul>
+</div>
+</div>
+</div></div>
+<p><span class="selfcredit" style="--selfcredit-size: 0.9em;">Kabalan et al.&nbsp;(2026b), jaxDecomp: JAX library for 3D domain decomposition and parallel FFTs, accepted to JOSS</span></p>
+</section>
+<section id="building-the-observable" class="slide level2">
+<h2>Building the observable</h2>
+<aside class="notes">
+<p><em>About 15 s · 1 click</em></p>
+<p>Back to the forward model.</p>
+<p><em>▸ Click 1/1</em></p>
+<p>Next, we build the <strong>lightcone</strong>. First, what lightcone does <strong>real data</strong> need?</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="hl-host bare" style="margin-top: 0.1em;">
+<p><img data-src="PhD/5_contribution/fli/01_pipeline/pipeline.svg" style="display: block;" width="800"></p>
+<div class="hlbox fragment custom hlbox-move" data-fragment-index="1" style="--x: 22%; --y: 5%; --w: 42%; --h: 42%; --x2: 47%; --y2: 5%; --w2: 47%; --h2: 42%;">
+
+</div>
+</div>
+</section>
+<section id="requirements-of-a-stage-iv-forward-model" class="slide level2">
+<h2>Requirements of a Stage IV forward model</h2>
+<aside class="notes">
+<p><em>About 45 s · 2 clicks</em></p>
+<p>Here are the <strong>DES Y3 redshift distributions</strong>, with the <strong>comoving distance</strong> on top.</p>
+<p><em>▸ Click 1/2</em></p>
+<p>The first three bins reach about <strong>2500 Mpc/h</strong>. With the observer at the centre of a <strong>full-sky</strong> box, the box must be <strong>twice as large</strong>: <strong>5000 Mpc/h</strong>.</p>
+<p><em>▸ Click 2/2</em></p>
+<p>Existing differentiable particle-mesh codes run on <strong>a single GPU</strong>, and field-level sampling has been shown up to <strong>128³</strong>. We need a model <strong>far beyond</strong> that.</p>
+<p>How much of this volume does <strong>each bin</strong> see?</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="r-stack" style="margin-top: 0.1em;">
+<p><img data-src="PhD/5_contribution/fli/06_observable/depth.svg" style="display: block; margin: 0 auto;" width="760"></p>
+<p><img data-src="PhD/5_contribution/fli/06_observable/depth_lines.svg" class="fragment" style="display: block; margin: 0 auto;" data-fragment-index="1" width="760"></p>
+</div>
+<div class="fragment" data-fragment-index="2">
+<div class="solutionbox" style="margin-top: 0.3em;">
+<div class="solutionbox-body" style="font-size: 0.72em;">
+<ul>
+<li>A full-sky box of <span class="kw">5000 Mpc/<span class="math inline">\(h\)</span></span> for the first three DES Y3 bins</li>
+<li>Existing differentiable particle-mesh codes run on <span class="kw">a single GPU</span>; field-level sampling has been shown up to <span class="kw2"><span class="math inline">\(128^3\)</span></span> voxels</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<section id="tomographic-projection-to-convergence-maps" class="slide level2">
+<h2>Tomographic projection to convergence maps</h2>
+<aside class="notes">
+<p><em>About 40 s · 4 clicks</em></p>
+<p>Each tomographic convergence map is the matter density integrated along the <strong>line of sight</strong>, weighted by the <strong>lensing kernel</strong> of the bin.</p>
+<p><em>▸ Click 1/4</em></p>
+<p>For the <strong>first bin</strong>, only the matter <strong>in front of its sources</strong> contributes.</p>
+<p><em>▸ Click 2/4</em></p>
+<p>The <strong>second bin</strong> sees deeper,</p>
+<p><em>▸ Click 3/4</em></p>
+<p>the <strong>third</strong> deeper still,</p>
+<p><em>▸ Click 4/4</em></p>
+<p>and the <strong>fourth</strong> sees <strong>most of the lightcone</strong>. In the simulation, we represent this lightcone as a stack of <strong>spherical shells</strong>.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="grid bare" style="--cols: 700px 1fr; --gap: 10px; --align: center; margin-top: 0.4em;">
+<div class="r-stack">
+<p><img data-src="PhD/3_observation/weaklensing/05_tomography/tomo_0.png" class="fragment fade-out" data-fragment-index="1" width="700"></p>
+<p><img data-src="PhD/3_observation/weaklensing/05_tomography/tomo_1.png" class="fragment fade-in-then-out" data-fragment-index="1" width="700"></p>
+<p><img data-src="PhD/3_observation/weaklensing/05_tomography/tomo_2.png" class="fragment fade-in-then-out" data-fragment-index="2" width="700"></p>
+<p><img data-src="PhD/3_observation/weaklensing/05_tomography/tomo_3.png" class="fragment fade-in-then-out" data-fragment-index="3" width="700"></p>
+<p><img data-src="PhD/3_observation/weaklensing/05_tomography/tomo_4.png" class="fragment" data-fragment-index="4" width="700"></p>
+</div>
+<div class="r-stack">
+<p><img data-src="PhD/3_observation/weaklensing/05_tomography/onion_1.png" class="fragment fade-in-then-out" data-fragment-index="1" width="340"></p>
+<p><img data-src="PhD/3_observation/weaklensing/05_tomography/onion_2.png" class="fragment fade-in-then-out" data-fragment-index="2" width="340"></p>
+<p><img data-src="PhD/3_observation/weaklensing/05_tomography/onion_3.png" class="fragment fade-in-then-out" data-fragment-index="3" width="340"></p>
+<p><img data-src="PhD/3_observation/weaklensing/05_tomography/onion_4.png" class="fragment" data-fragment-index="4" width="340"></p>
+</div>
+</div>
+<div class="eqbox" style="--eq-border: #2aa198; width: fit-content; margin: 0.2em auto 0; --eq-size: 1em; --eq-math-margin: 0.2em 0;">
+<p><span class="math display">\[\kappa_i(\hat{\mathbf n}) = \int_0^{\chi_H} q_i(\chi)\,\delta(\chi\hat{\mathbf n},\chi)\,\mathrm{d}\chi\]</span></p>
+</div>
+<p><span class="credit">Shell rendering inspired by GLASS (Tessore et al.&nbsp;2023)</span></p>
+</section>
+<section id="creating-the-lightcone" class="slide level2">
+<h2>Creating the lightcone</h2>
+<aside class="notes">
+<p><em>About 30 s</em></p>
+<p>To build these shells, we <strong>stop the simulation at a set of redshifts</strong> and paint each snapshot onto a <strong>spherical map</strong>. The <strong>redshift</strong> at which we stop and the <strong>width</strong> of each shell are both choices, and they determine the <strong>accuracy</strong> of the simulation.</p>
+<p>The first choice is the <strong>spacing</strong> of the shells.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div style="text-align: center; margin-top: 0.2em;">
+<p><img data-src="PhD/5_contribution/fli/07_lightcone/lightcone_shells.png" style="height: 530px;"></p>
+</div>
+</section>
+<section id="creating-the-lightcone-1" class="slide level2">
+<h2>Creating the lightcone</h2>
+<aside class="notes">
+<p><em>About 45 s</em></p>
+<p>In the paper, I compare the usual <strong>spacing laws</strong>: uniform in <strong>comoving distance</strong>, in <strong>proper time</strong> and in <strong>scale factor</strong>. With all three, the shells hold <strong>fewer and fewer particles</strong> towards the observer. The innermost shell holds about <strong>200 times fewer</strong> particles than the outermost one, by <strong>geometry alone</strong>: the closest shell has the <strong>smallest radius</strong>, so its <strong>shot noise</strong> dominates.</p>
+<p>I introduce an <strong>equal-volume</strong> spacing, which gives every shell a <strong>comparable volume</strong>, and therefore a <strong>comparable number of particles</strong>. With equal volume, the innermost shell becomes <strong>wide</strong>.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div style="width: 100%; text-align: center; margin-top: 0.2em;">
+<p><img data-src="figures/paper/shell_spacing.svg" width="820"></p>
+</div>
+</section>
+<section id="drift-on-the-lightcone" class="slide level2">
+<h2>Drift on the lightcone</h2>
+<aside class="notes">
+<p><em>About 1 min · 1 click</em></p>
+<p>With ten equal-volume shells, the innermost shell reaches <strong>beyond a thousand Mpc/h</strong>. With <strong>one redshift per shell</strong>, every particle in it gets the <strong>same redshift</strong>, on the left.</p>
+<p>So we <strong>drift each particle</strong> to the scale factor at which it <strong>crosses the lightcone</strong>, with the drift of our integrator, in the equation. With the drift, the redshift depends on the <strong>distance alone</strong>, in the middle. Thirty shells without the drift only <strong>approach</strong> this, on the right.</p>
+<p><em>▸ Click 1/1</em></p>
+<p>On the innermost shell, on large scales, the power spectrum is <strong>more than 10 % too high</strong> without the drift, and <strong>within a few percent</strong> with it.</p>
+<p>This completes the <strong>lightcone</strong>.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="r-stack" style="margin-top: 0.2em;">
+<div class="fragment fade-out" data-fragment-index="1" style="width: 100%;">
+<div class="row bare" style="--gap: 14px; --justify: center; --align: flex-end; margin-top: 0.3em;">
+<div style="width: 285px; flex: none; text-align: center;">
+<p><span class="kw" style="display: block; font-size: 0.6em;">10 equal-volume shells, one redshift per shell</span></p>
+<p><img data-src="figures/paper/redshift_eqvol10.png" style="margin: 0;" width="285"></p>
+</div>
+<div style="width: 285px; flex: none; text-align: center;">
+<p><span class="kw" style="display: block; font-size: 0.6em;">10 equal-volume shells, drifted</span></p>
+<p><img data-src="figures/paper/redshift_drift.png" style="margin: 0;" width="285"></p>
+</div>
+<div style="width: 285px; flex: none; text-align: center;">
+<p><span class="kw" style="display: block; font-size: 0.6em;">30 equal-volume shells, one redshift per shell</span></p>
+<p><img data-src="figures/paper/redshift_eqvol30.png" style="margin: 0;" width="285"></p>
+</div>
+<p><img data-src="figures/paper/redshift_cbar.svg" style="height: 260px; flex: none; margin: 0 0 6px;"></p>
+</div>
+<div style="text-align: center; margin-top: 0.3em;">
+<div class="eqbox" style="--eq-border: #25406b; --eq-size: 0.9em; --eq-math-margin: 0.2em 0; margin: 0 auto; width: fit-content;">
+<p><span class="math display">\[a_{\mathrm{c}} = a\big(\chi = \lVert \mathbf{x} - \mathbf{x}_{\mathrm{obs}} \rVert\big), \qquad \mathbf{x}(a_{\mathrm{c}}) = \mathbf{x}(a_i) + \boldsymbol{\pi}\,\big[D(a_{\mathrm{c}}) - D(a_i)\big]\]</span></p>
+</div>
+<p><span class="caption" style="--cap-size: 0.6em; margin-top: 0.3em;"><span class="math inline">\(a_i\)</span>: scale factor of the shell, <span class="math inline">\(a_{\mathrm{c}}\)</span>: scale factor at which the particle crosses the lightcone, <span class="math inline">\(\boldsymbol{\pi} = \mathrm{d}\mathbf{x}/\mathrm{d}D\)</span>: BullFrog momentum</span></p>
+</div>
+<div class="solutionbox" style="margin-top: 0.3em;">
+<div class="solutionbox-header" style="font-size: 0.8em;">
+<p>Interpolating the particles onto the observer’s lightcone</p>
+</div>
+<div class="solutionbox-body" style="font-size: 0.8em;">
+<p>Each particle is drifted to the scale factor at which it <span class="kw">crosses the lightcone</span></p>
+</div>
+</div>
+</div>
+<div class="fragment" data-fragment-index="1" style="width: 100%; text-align: center;">
+<p><img data-src="figures/paper/drift_shell_spectrum.svg" width="900"></p>
+</div>
+</div>
+</section>
+<section id="building-the-observable-lensing" class="slide level2">
+<h2>Building the observable</h2>
+<aside class="notes">
+<p><em>About 10 s · 1 click</em></p>
+<p>Back to the forward model.</p>
+<p><em>▸ Click 1/1</em></p>
+<p>The last block integrates the lightcone into <strong>lensing maps</strong>.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="hl-host bare" style="margin-top: 0.1em;">
+<p><img data-src="PhD/5_contribution/fli/01_pipeline/pipeline.svg" style="display: block;" width="800"></p>
+<div class="hlbox fragment custom hlbox-move" data-fragment-index="1" style="--x: 47%; --y: 5%; --w: 47%; --h: 42%; --x2: 21%; --y2: 59%; --w2: 28%; --h2: 40%;">
+
+</div>
+</div>
+</section>
+<section id="from-shells-to-convergence-the-born-approximation" class="slide level2">
+<h2>From shells to convergence: the Born approximation</h2>
+<aside class="notes">
+<p><em>About 1 min · 3 clicks</em></p>
+<p>We use the <strong>Born approximation</strong>: we integrate the density shells along <strong>straight lines of sight</strong>, each shell weighted by its <strong>lensing weight</strong>.</p>
+<p><em>▸ Click 1/3</em></p>
+<p>Then we integrate over the <strong>redshift distribution n(z)</strong> of each bin to get the <strong>tomographic convergence maps</strong>.</p>
+<p><em>▸ Click 2/3</em></p>
+<p>Post-Born ray tracing would add the <strong>deflection angle</strong>, but its correction to the convergence power spectrum is <strong>below the arcminute scale</strong>, below the resolution of our gravity solver, so Born is enough here.</p>
+<p><em>▸ Click 3/3</em></p>
+<p>Finally, to go from convergence to <strong>shear</strong>, we use the <strong>spherical Kaiser–Squires</strong> relation, a simple <strong>reweighting in harmonic space</strong>.</p>
+<p>This completes the forward model, from the <strong>initial conditions</strong> to the <strong>shear maps</strong>.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div>
+<div class="grid bare" style="--cols: 400px 1fr; --gap: 16px; margin-top: 0.3em;">
+<div style="text-align: center;">
+<p><span class="kw" style="display: block; font-size: 0.72em; margin-bottom: 0.4em;">Born approximation: straight lines of sight</span></p>
+<div class="eqbox" style="--eq-border: #25406b; --eq-size: 0.72em; --eq-math-margin: 0.3em 0; margin: 0 auto; width: fit-content;">
+<p><span class="math display">\[\kappa(\hat{\mathbf n};\chi_s) = \frac{3}{2}\,\Omega_m\Big(\frac{H_0}{c}\Big)^2 \sum_j W_j(\chi_s)\,\delta_j(\hat{\mathbf n})\]</span></p>
+<p><span class="math display">\[W_j(\chi_s) = \int_{\mathrm{shell}\ j} \mathrm{d}\chi\;\chi\,(1+z)\Big(1-\frac{\chi}{\chi_s}\Big)\]</span></p>
+</div>
+</div>
+<p><img data-src="PhD/5_contribution/fli/08_born/born_weights.svg" width="560"></p>
+</div>
+</div>
+<div class="fragment" data-fragment-index="1">
+<div class="grid bare" style="--cols: 300px 1fr; --gap: 16px; margin-top: 0.4em;">
+<div class="eqbox" style="--eq-border: #25406b; --eq-size: 0.72em; --eq-math-margin: 0.3em 0; margin: 0 auto; width: fit-content;">
+<p><span class="math display">\[\kappa_i(\hat{\mathbf n}) = \int \mathrm{d}z\; n_i(z)\,\kappa\big(\hat{\mathbf n};\chi_s(z)\big)\]</span></p>
+</div>
+<p><img data-src="PhD/5_contribution/fli/08_born/born_kappa.png" width="745"></p>
+</div>
+</div>
+<div class="r-stack">
+<div class="fragment fade-in-then-out" data-fragment-index="2" style="width: 100%;">
+<div class="solutionbox" style="margin-top: 0.3em;">
+<div class="solutionbox-body" style="font-size: 0.72em;">
+<p>The Born approximation computes the convergence along <span class="kw">undeflected light rays</span></p>
+<p>Post-Born ray tracing computes deflection angle, but its correction to the convergence power spectrum is below the <span class="kw">arcminute</span> scale.</p>
+</div>
+</div>
+</div>
+<div class="fragment" data-fragment-index="3" style="width: 100%; text-align: center;">
+<p><span class="kw" style="display: block; font-size: 0.72em; margin: 0.3em 0;">Shear on the curved sky: Kaiser–Squires</span></p>
+<div class="eqbox" style="--eq-border: #2aa198; --eq-size: 0.72em; --eq-math-margin: 0.2em 0; margin: 0 auto; width: fit-content;">
+<p><span class="math display">\[\gamma^E_{\ell m} = -\sqrt{\frac{(\ell+2)(\ell-1)}{\ell(\ell+1)}}\;\kappa_{\ell m}, \qquad \gamma^B_{\ell m} = 0, \qquad \gamma_1 + i\gamma_2 = \sum_{\ell m} \gamma^E_{\ell m}\;{}_2Y_{\ell m}\]</span></p>
+</div>
+</div>
+</div>
+</section></section>
+<section>
+<section id="gradients-performance-and-calibration" class="title-slide slide level1 center" data-notes="<p><em>5 s</em></p><p>To make this model usable for <strong>high-dimensional sampling</strong>, we worked on its <strong>gradients</strong> and its <strong>performance</strong>.</p>">
+<h1>Gradients, performance and calibration</h1>
+
+</section>
+<section id="gradients-through-the-distributed-lightcone" class="slide level2">
+<h2>Gradients through the distributed lightcone</h2>
+<aside class="notes">
+<p><em>About 1 min · 3 clicks</em></p>
+<p>To sample the initial conditions, we need the <strong>gradient</strong> through the whole simulation. There are two ways to get it. With the <strong>reverse adjoint</strong>, on the left, we run the simulation forward, then <strong>backwards</strong> to compute the gradient. This needs a <strong>reversible</strong> integrator, which ours is. The memory stays <strong>constant</strong>, but the gradient is <strong>slow</strong>. With the <strong>checkpointed adjoint</strong>, we <strong>save a few states</strong> in the forward pass and <strong>recompute</strong> from them.</p>
+<p><em>▸ Click 1/3</em></p>
+<p>In the middle, for a given integrator, both adjoints agree <strong>equally well</strong> with finite differences, whatever the number of checkpoints. More checkpoints cost more <strong>memory</strong>, the bars.</p>
+<p><em>▸ Click 2/3</em></p>
+<p>On the right, more checkpoints also make the gradient <strong>faster</strong>. With the most checkpoints, it stays <strong>under 20 seconds</strong> up to 256 GPUs, <strong>less than half</strong> the time of the reverse adjoint.</p>
+<p><em>▸ Click 3/3</em></p>
+<p>Spread over many GPUs, the checkpoints fit in memory, so we use the <strong>checkpointed adjoint</strong>. The two adjoints agree with each other to <strong>10⁻¹¹</strong>.</p>
+<p>Next, how the full model <strong>scales</strong> on a supercomputer.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="row bare" style="--gap: 16px; --justify: center; --align: center; margin-top: 0.3em;">
+<p><img data-src="PhD/7_backup/5_numerical/01_adjoints/adjoints.svg" height="390"></p>
+<p><img data-src="PhD/7_backup/5_numerical/01_adjoints/adjoint_memory.svg" class="fragment" data-fragment-index="1" height="360"></p>
+<p><img data-src="figures/paper/scaling_gradient_weak_time.svg" class="fragment" data-fragment-index="2" height="410"></p>
+</div>
+<div class="fragment">
+<div class="solutionbox" style="margin-top: 0.3em;">
+<div class="solutionbox-body" style="font-size: 0.75em;">
+<ul>
+<li><span class="kw">Reverse adjoint</span>: memory constant in the number of steps, about three times the force evaluations of the forward pass</li>
+<li><span class="kw">Checkpointed adjoint</span>: trades memory for time, affordable once the checkpoints are split across the GPUs</li>
+<li>Both are validated against central finite differences, and agree with each other to about <span class="kw2"><span class="math inline">\(10^{-11}\)</span></span> relative</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<section id="scaling-on-supercomputers" class="slide level2">
+<h2>Scaling on supercomputers</h2>
+<aside class="notes">
+<p><em>About 50 s · 1 click</em></p>
+<p>Here are scaling tests on <strong>Jean Zay H100s</strong>. In <strong>strong scaling</strong>, we increase the number of GPUs at a <strong>fixed global simulation size</strong>, and the time and the memory per GPU decrease. In <strong>weak scaling</strong>, we increase the number of GPUs at a <strong>fixed size per GPU</strong>, and the <strong>memory per GPU stays flat</strong>. The bottom row shows the same for the <strong>gradient</strong>.</p>
+<p>So the more GPUs we have, the <strong>higher the resolution</strong> we can reach. These timings include the <strong>full model</strong>: the N-body solver, the <strong>distributed spherical painting</strong> of the lightcone and the <strong>lensing</strong>.</p>
+<p><em>▸ Click 1/1</em></p>
+<p>A <strong>4096³</strong> lightcone takes <strong>under 80 seconds on 512 GPUs</strong>. For comparison, one <strong>CosmoGridV1</strong> simulation, with about a <strong>hundred times fewer particles</strong>, costs about <strong>37 node hours</strong>. The gradient needs about <strong>40 GB per GPU</strong> for about <strong>a billion</strong> parameters.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="absolute bare" style="display: flex; align-items: center; gap: 10px;top: -12px; right: 0px; ">
+<p><img data-src="PhD/5_contribution/compsep/12_selection/jean_zay_logo.png" height="58"></p>
+<p><span style="font-size: 0.55em; line-height: 1.25; color: #2E2E2E;">Jean Zay, IDRIS<br>NVIDIA H100 GPUs</span></p>
+</div>
+<div class="bare" style="text-align: center; margin-top: 0.15em;">
+<p><span class="kw" style="display: block; font-size: 0.75em; text-align: left;">Performance of the forward model</span></p>
+<p><img data-src="PhD/7_backup/5_numerical/04_scaling/scaling_forward.svg" width="880"></p>
+</div>
+<div class="bare" style="text-align: center; margin-top: 0.15em;">
+<p><span class="kw" style="display: block; font-size: 0.75em; text-align: left;">Performance of the gradient</span></p>
+<p><img data-src="PhD/7_backup/5_numerical/04_scaling/scaling_gradient.svg" width="880"></p>
+</div>
+<p><span style="display: block; font-size: 0.72em; margin-top: 0.3em;">In <span class="kw">strong scaling</span> the number of GPUs increases at a fixed simulation size, and in <span class="kw">weak scaling</span> at a fixed problem size per GPU.</span></p>
+<div class="fragment">
+<div class="solutionbox" style="margin-top: 0.2em;">
+<div class="solutionbox-body" style="font-size: 0.72em;">
+<ul>
+<li>A <span class="math inline">\(4096^3\)</span> lightcone in <span class="kw">78.6 s on 512 GPUs</span>; CosmoGridV1: about <span class="kw2">37 node hours</span> per simulation of <span class="math inline">\(832^3\)</span> particles</li>
+<li>Gradient: <span class="kw">37.5 GiB per GPU</span> for <span class="math inline">\(\sim 10^9\)</span> parameters</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<section id="calibrating-the-lightcone-model" class="slide level2">
+<h2>Calibrating the lightcone model</h2>
+<aside class="notes">
+<p><em>About 40 s</em></p>
+<p>So, to calibrate the lightcone model, we need to test the <strong>integrator</strong> and its <strong>step size</strong>, the <strong>mesh resolution</strong>, the <strong>painting</strong>, the <strong>number and spacing</strong> of the shells, the <strong>interpolation onto the lightcone</strong>, the <strong>adjoint</strong> and the <strong>performance</strong>. I mentioned some of them today: the <strong>spacing</strong>, the <strong>drift</strong> and the <strong>adjoints</strong>.</p>
+<p>It is impossible to detail everything in a 20-minute talk. However, <strong>all my experiments</strong> are available in the <strong>documentation</strong>, and you can explore them interactively in the <strong>Results Explorer</strong>.</p>
+<p>Let me finish this part with the most important test.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="solutionbox" style="position: relative; width: 82%; margin: 3.6em auto 0;">
+<div class="bare" style="position: absolute; top: 0.6em; right: 0.8em;">
+<p><a href="https://jax-fli.readthedocs.io/"><img data-src="https://img.shields.io/static/v1?label=docs&amp;message=https%3A%2F%2Fjax-fli.readthedocs.io&amp;color=blue&amp;logo=readthedocs"></a></p>
+</div>
+<div class="solutionbox-body" style="font-size: 1.05em; line-height: 1.9; padding-top: 0.4em;">
+<ul>
+<li>The <span class="kw">integrator</span> and <span class="kw">step size</span></li>
+<li>The <span class="kw">mesh resolution</span></li>
+<li>The <span class="kw">mass assignment</span> and the spherical <span class="kw">painting</span></li>
+<li>The <span class="kw">number</span> and <span class="kw">spacing</span> of the density shells</li>
+<li>The <span class="kw">interpolation</span> of the particles onto the <span class="kw">lightcone</span></li>
+<li>The <span class="kw">gradient</span> (<span class="kw">adjoint</span>) of the particle-mesh ODE</li>
+<li>The <span class="kw">performance</span> of the forward model and its gradient</li>
+</ul>
+</div>
+</div>
+<div style="display: flex; justify-content: center; gap: 14px; margin-top: 1.2em;">
+<p><a href="https://askabalan-jax-fli-results.hf.space/"><img data-src="https://img.shields.io/badge/HuggingFace-Results_Explorer-yellow?logo=huggingface.png"></a> <a href="https://huggingface.co/datasets/ASKabalan/jax-fli-experiments"><img data-src="https://img.shields.io/badge/HuggingFace-jax--fli--experiments-yellow?logo=huggingface.png"></a></p>
+</div>
+<p><span class="selfcredit">Kabalan et al.&nbsp;(2026c), arXiv:2612.00177</span></p>
+</section>
+<section id="valid-scales-for-real-survey-analysis" class="slide level2">
+<h2>Valid scales for real survey analysis</h2>
+<aside class="notes">
+<p><em>About 1 min 10 s · 6 clicks</em></p>
+<p>The question behind this work: <strong>down to which scales</strong> can a fast differentiable solver go for a <strong>real survey analysis</strong>? Here is the <strong>5000 Mpc/h box</strong> for the <strong>second and third DES Y3 bins</strong>, compared with <strong>CosmoGridV1</strong>. At <strong>512³</strong>, the <strong>shot noise</strong> of the near shells dominates.</p>
+<p><em>▸ Click 1/6</em></p>
+<p>As we increase the resolution,</p>
+<p><em>▸ Click 2/6</em></p>
+<p>the <strong>shot noise</strong> decreases,</p>
+<p><em>▸ Click 3/6</em></p>
+<p>and we get <strong>closer and closer</strong> to CosmoGrid,</p>
+<p><em>▸ Click 4/6</em></p>
+<p>on <strong>smaller and smaller scales</strong>,</p>
+<p><em>▸ Click 5/6</em></p>
+<p>up to <strong>4096³</strong>, about <strong>70 billion</strong> particles.</p>
+<p><em>▸ Click 6/6</em></p>
+<p>At <strong>4096³</strong>, the convergence agrees with CosmoGridV1 within about <strong>8 %</strong>, up to <strong>ℓ of a few hundred</strong>. So with enough compute, we reach scales that make field-level inference on <strong>real survey data</strong> possible.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="r-stack bare" style="margin-top: -0.2em;">
+<p><img data-src="PhD/5_contribution/fli/09_cosmogrid/ladder_512.svg" class="fragment fade-out" data-fragment-index="1" width="860"></p>
+<p><img data-src="PhD/5_contribution/fli/09_cosmogrid/ladder_1024.svg" class="fragment fade-in-then-out" data-fragment-index="1" width="860"></p>
+<p><img data-src="PhD/5_contribution/fli/09_cosmogrid/ladder_2048.svg" class="fragment fade-in-then-out" data-fragment-index="2" width="860"></p>
+<p><img data-src="PhD/5_contribution/fli/09_cosmogrid/ladder_2560.svg" class="fragment fade-in-then-out" data-fragment-index="3" width="860"></p>
+<p><img data-src="PhD/5_contribution/fli/09_cosmogrid/ladder_3072.svg" class="fragment fade-in-then-out" data-fragment-index="4" width="860"></p>
+<p><img data-src="PhD/5_contribution/fli/09_cosmogrid/ladder_4096.svg" class="fragment" data-fragment-index="5" width="860"></p>
+</div>
+<div class="fragment" data-fragment-index="6">
+<div class="solutionbox" style="margin-top: 0.1em;">
+<div class="solutionbox-body" style="font-size: 0.78em;">
+<p>At <span class="math inline">\(4096^3\)</span>, the convergence agrees with <span class="kw">CosmoGridV1</span> to <span class="kw2">8 %</span> up to <span class="math inline">\(\ell \approx 225\)</span> (bin 2) and <span class="math inline">\(\ell \approx 300\)</span> (bin 3)</p>
+</div>
+</div>
+</div>
+<p><span class="selfcredit" style="margin-top: -0.2em;">Kabalan et al.&nbsp;(2026c), arXiv:2612.00177</span></p>
+</section></section>
+<section>
+<section id="using-the-forward-model-for-field-level-inference" class="title-slide slide level1 stack-top center">
+<h1>Using the forward model for field-level inference</h1>
+<aside class="notes">
+<p><em>About 10 s · 1 click</em></p>
+<p>Now we use this forward model for <strong>field-level inference</strong>.</p>
+<p><em>▸ Click 1/1</em></p>
+<p>The convergence maps feed the <strong>likelihood</strong> directly.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="hl-host bare" style="margin-top: 0.1em;">
+<p><img data-src="PhD/5_contribution/fli/01_pipeline/pipeline.svg" style="display: block;" width="800"></p>
+<div class="hlbox fragment custom hlbox-move" data-fragment-index="1" style="--x: 21%; --y: 59%; --w: 28%; --h: 40%; --x2: 20.5%; --y2: 55%; --w2: 66%; --h2: 44.5%;">
+
+</div>
+</div>
+</section>
+<section id="field-level-likelihood" class="slide level2">
+<h2>Field-level likelihood</h2>
+<aside class="notes">
+<p><em>About 45 s · 1 click</em></p>
+<p>The field-level likelihood is the one from the <strong>explicit inference</strong> part: a <strong>Gaussian on the convergence pixels</strong>. It compares the <strong>predicted map</strong> of each bin, from the differentiable simulator, with the <strong>observed map</strong>.</p>
+<p><em>▸ Click 1/1</em></p>
+<p>The noise per pixel is the <strong>shape noise</strong> σ_e divided by the square root of the <strong>number of galaxies in the pixel</strong>. For <strong>DES Y3</strong>, that is about <strong>one and a half galaxies per arcmin²</strong> in each bin. For comparison, I add a <strong>Euclid-like</strong> setup, with <strong>five times more</strong> galaxies and a <strong>lower shape noise</strong>, so about <strong>a third</strong> of the noise per pixel.</p>
+<p>With this likelihood, we can reconstruct the <strong>initial conditions</strong>.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div style="text-align: center; margin-top: 1.2em;">
+<p><span class="kw" style="display: block; margin-bottom: 0.3em;">Gaussian likelihood on the convergence pixels</span></p>
+<div class="eqbox" style="--eq-border: #3b6fb6; --eq-size: 1.5em; --eq-math-margin: 0.25em 0; --eq-pad: 0.1em 1.3em; width: fit-content; margin: 0 auto;">
+<p><span class="math display">\[-\ln\mathcal{L}(\boldsymbol\theta,\mathbf{s}) = \sum_i \frac{\lVert \color{#c2560a}{\hat{\mathbf{d}}_i} - \mathbf{d}_i \rVert_2^2}{2\,\color{#3b6fb6}{\sigma_i^2}}\]</span></p>
+</div>
+<p><span class="caption" style="--cap-size: 0.7em; margin-top: 0.4em;"><span class="math inline">\(\color{#c2560a}{\hat{\mathbf{d}}_i} = \kappa_i(\mathbf{s},\boldsymbol\theta)\)</span> the predicted and <span class="math inline">\(\mathbf{d}_i\)</span> the observed convergence map of bin <span class="math inline">\(i\)</span></span></p>
+</div>
+<div class="row bare fragment" data-fragment-index="1" style="--gap: 40px; --align: center; --justify: center; margin-top: 2.4em;">
+<div style="flex: none; text-align: center;">
+<p><span class="kw" style="display: block; margin-bottom: 0.3em;">Noise per pixel</span></p>
+<div class="eqbox" style="--eq-border: #3b6fb6; --eq-size: 1.45em; --eq-math-margin: 0.2em 0; --eq-pad: 0.1em 1.1em; width: fit-content; margin: 0 auto;">
+<p><span class="math display">\[\color{#3b6fb6}{\sigma_i} = \frac{\sigma_e}{\sqrt{n_{\mathrm{gal},i}\;\Omega_\mathrm{pix}}}\]</span></p>
+</div>
+</div>
+<div style="flex: none; width: 690px; text-align: center;">
+<div class="table-full" style="font-size: 1.15em;">
+<table class="caption-top" style="width:100%;">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">DES Y3</th>
+<th style="text-align: center;">bin 1</th>
+<th style="text-align: center;"><span class="kw">bin 2</span></th>
+<th style="text-align: center;"><span class="kw">bin 3</span></th>
+<th style="text-align: center;">bin 4</th>
+<th style="text-align: center;"><span class="kw2" style="white-space: nowrap;">Euclid-like</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span style="white-space: nowrap;"><span class="math inline">\(n_\mathrm{gal}\)</span> [arcmin<span class="math inline">\(^{-2}\)</span>]</span></td>
+<td style="text-align: center;">1.476</td>
+<td style="text-align: center;">1.479</td>
+<td style="text-align: center;">1.484</td>
+<td style="text-align: center;">1.461</td>
+<td style="text-align: center;">7.5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\sigma_e\)</span></td>
+<td style="text-align: center;">0.26</td>
+<td style="text-align: center;">0.26</td>
+<td style="text-align: center;">0.26</td>
+<td style="text-align: center;">0.26</td>
+<td style="text-align: center;">0.21</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><span class="caption" style="--cap-size: 0.7em; margin-top: 0.5em;"><span class="math inline">\(\sigma_e\)</span> shape noise per component, <span class="math inline">\(n_{\mathrm{gal},i}\)</span> galaxies per arcmin² in bin <span class="math inline">\(i\)</span>,<br><span class="math inline">\(\Omega_\mathrm{pix}\)</span> pixel area in arcmin<span class="math inline">\(^2\)</span></span></p>
+<p><span class="caption" style="--cap-size: 0.6em; margin-top: 0.3em;">Euclid-like: 30 arcmin<span class="math inline">\(^{-2}\)</span> in total and ellipticity dispersion 0.30 (Euclid preparation VII),<br>a shape noise per pixel 0.36 times that of DES Y3</span></p>
+</div>
+</div>
+</section>
+<section id="reconstructing-the-initial-conditions" class="slide level2">
+<h2>Reconstructing the initial conditions</h2>
+<aside class="notes">
+<p><em>About 50 s · 1 click</em></p>
+<p>Here is a first reconstruction, at <strong>fixed cosmology</strong>, with <strong>DES Y3 noise</strong>, on a <strong>1200³ mesh</strong> with <strong>2LPT</strong>. In the left column, the truth: the projected <strong>initial conditions</strong> and two <strong>tomographic convergence maps</strong>. On the right, we start from <strong>pure noise</strong>.</p>
+<p><em>▸ Click 1/1</em></p>
+<p>We optimise the initial conditions with their <strong>gradient</strong>, towards the <strong>maximum a posteriori</strong>. The structures form, and at the end the reconstruction recovers the <strong>main voids and peaks</strong> of the truth, with a correlation of about <strong>0.6</strong>.</p>
+<p>How much does the <strong>noise level</strong> matter?</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="absolute" style="font-size: 0.55em; text-align: right; line-height: 1.3;top: -16px; right: 0px; ">
+<p><span class="kw">Preliminary</span><br>DES Y3 noise, <span class="math inline">\(1200^3\)</span> mesh, 2LPT<br><span class="math inline">\(N_\mathrm{side} = 1024\)</span>, painted at <span class="math inline">\(512\)</span>, <span class="math inline">\(\ell \le 700\)</span></p>
+</div>
+<div class="r-stack bare" style="margin-top: 0.1em;">
+<p><img data-src="PhD/5_contribution/fli/10_map/map_first.png" width="1000"></p>
+<div class="fragment" data-fragment-index="1">
+<video src="PhD/5_contribution/fli/10_map/map_run.mp4" class="screen-only" muted="" playsinline="" preload="auto" style="width: 1000px;">
+</video>
+<p><img data-src="PhD/5_contribution/fli/10_map/map_last.png" class="print-only" width="1000"></p>
+</div>
+</div>
+</section>
+<section id="reconstruction-des-y3-against-euclid-like-noise" class="slide level2">
+<h2>Reconstruction: DES Y3 against Euclid-like noise</h2>
+<aside class="notes">
+<p><em>About 45 s · 1 click</em></p>
+<p>To answer this, here is a <strong>smaller run</strong>, <strong>416³ on one A100</strong>: the same simulation with two noise levels, <strong>DES Y3</strong> in blue and <strong>Euclid-like</strong> in red. The curves show the <strong>correlation with the truth</strong> at each multipole, for the convergence on the left and the initial conditions on the right.</p>
+<p>In the convergence panels, the reconstruction follows the <strong>Wiener filter</strong>, the dotted lines. On small scales, the <strong>noise dominates</strong>.</p>
+<p><em>▸ Click 1/1</em></p>
+<p>From DES Y3 to Euclid-like noise, the correlation up to ℓ of about 160 rises from about <strong>0.7 to 0.9</strong> for the convergence, and from about <strong>0.65 to 0.8</strong> for the initial conditions. With more galaxies per arcmin², the Euclid-like survey improves the reconstruction <strong>on every scale</strong>.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="absolute" style="font-size: 0.55em; text-align: right; line-height: 1.3;top: -16px; right: 0px; ">
+<p><span class="math inline">\(416^3\)</span> mesh, one A100<br><span class="math inline">\(N_\mathrm{side} = 256\)</span>, <span class="math inline">\(\ell_\mathrm{cut} = 188\)</span><br>DES Y3 <span class="math inline">\(n(z)\)</span>, Euclid-like noise</p>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="PhD/7_backup/4_fieldlevel/16_map_euclid/map_des_euclid_coherence.svg" class="quarto-figure quarto-figure-center" height="440"></p>
+</figure>
+</div>
+<div class="fragment">
+<div class="solutionbox" style="margin-top: 0.2em;">
+<div class="solutionbox-body" style="font-size: 0.78em;">
+<ul>
+<li>Over <span class="math inline">\(\ell \le 164\)</span>, the cross-correlation with the truth rises from <span class="kw2">0.72 to 0.92</span> for the convergence and from <span class="kw2">0.64 to 0.81</span> for the initial conditions</li>
+<li>The higher galaxy density of the Euclid-like survey improves the reconstruction on <span class="kw">every scale</span></li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<section id="conclusion-and-perspectives" class="slide level2 frosted" data-background-image="figures/euclid_spacecraft_abell2390.png" data-background-size="cover" data-background-position="right bottom" data-background-opacity="0.4" data-hide-chrome="true">
+<h2>Conclusion and perspectives</h2>
+<aside class="notes">
+<p><em>About 50 s · 1 click</em></p>
+<p>To conclude, I presented the <strong>first fully differentiable forward model</strong> for <strong>Stage IV weak lensing surveys</strong>, with a <strong>massively distributed</strong> N-body solver, lightcone and lensing model. It brings us <strong>one step closer</strong> to field-level inference on <strong>real survey data</strong>.</p>
+<p><em>▸ Click 1/1</em></p>
+<p>In the future, I want to <strong>jointly infer cosmology and initial conditions</strong> from real data. I want a <strong>better gravity solver</strong>, with <strong>learned force corrections</strong> or a differentiable <strong>moving mesh</strong> that adapts to the density. I want to model <strong>intrinsic alignments</strong> and <strong>photo-z errors</strong> as latent variables, and to use the <strong>Euclid redshift distributions</strong> and binning.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="solutionbox">
+<div class="solutionbox-body" style="font-size: 0.9em;">
+<ul>
+<li>The first <span class="kw">fully differentiable</span> forward model for <span class="kw2">Stage IV weak-lensing surveys</span></li>
+<li>A <span class="kw">massively distributed</span> <span class="math inline">\(N\)</span>-body solver, lightcone and lensing model</li>
+<li>One step closer to <span class="kw">field-level inference</span> on <span class="kw">real survey data</span></li>
+</ul>
+</div>
+</div>
+<p><span class="selfcredit">Kabalan et al.&nbsp;(2026b), jaxDecomp, accepted to JOSS · Kabalan et al.&nbsp;(2026c), arXiv:2612.00177</span></p>
+<div class="fragment frosted-panel" style="margin-top: 0.6em; --panel-pad: 14px 22px;">
+<div class="columns" style="display: flex; align-items: center;">
+<div class="column" style="width: 50%; font-size: 0.9em;">
+<p><span class="kw2" style="font-weight: 700;">Perspectives</span></p>
+<ul>
+<li><span class="kw">Jointly infer</span> cosmology and initial conditions from <span class="kw">real survey data</span></li>
+<li>A better gravity solver: <span class="kw">learned force corrections</span> or a differentiable <span class="kw">moving mesh</span></li>
+<li><span class="kw">Intrinsic alignments</span> and <span class="kw">photo-z errors</span> as latent variables</li>
+<li><span class="kw">Euclid redshift distributions</span> and tomographic binning</li>
+</ul>
+</div><div class="column" style="width: 50%;">
+<div class="figcadre">
+<div class="figcadre-header">
+<p>Moving-mesh particle mesh</p>
+</div>
+<div class="figcadre-body" style="text-align: center;">
+<video src="PhD/5_contribution/fli/11_conclusion/moving_mesh.mp4" class="screen-only" loop="" muted="" playsinline="" preload="auto" style="width: 100%; margin: 0;">
+</video>
+<p><img data-src="PhD/5_contribution/fli/11_conclusion/moving_mesh_last.png" class="print-only" style="width:100.0%"></p>
+<p><span class="credit">Moving mesh: B. Horowitz (2026), arXiv:2607.10983</span></p>
+</div>
+</div>
+</div></div>
+</div>
+<div class="absolute" style="font-size: 0.42em; font-weight: 600; color: #767676; text-align: left; text-shadow: 0 0 3px #faf7f0, 0 0 3px #faf7f0;left: 0px; bottom: 0px; ">
+<p>Euclid: ESA/C. Carreau · Abell 2390: ESA/Euclid/Euclid Consortium/NASA, image processing by J.-C. Cuillandre (CEA Paris-Saclay), G. Anselmi, CC BY-SA 3.0 IGO</p>
+</div>
+</section>
+<section id="thank-you" class="slide level2" data-background-image="figures/euclid_spacecraft_abell2390.png" data-background-size="cover" data-background-position="right bottom" data-background-opacity="0.4" data-hide-chrome="true">
+<h2></h2>
+<aside class="notes">
+<p><em>5 s</em></p>
+<p><strong>Thank you.</strong> The paper, the code, the documentation and the Results Explorer are all linked here. I am happy to take <strong>questions</strong>.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div style="background: rgba(250, 247, 240, 0.86); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 22px; padding: 30px 36px 34px; margin: 140px auto 0; width: 820px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35); text-align: center;">
+<p><span style="display: block; font-size: 2.2em; font-weight: 700; color: #2E2E2E;">Thank you</span></p>
+<div style="display: flex; justify-content: center; align-items: center; gap: 60px; margin-top: 1em;">
+<p><img data-src="assets/Logos/APC.png" style="height: 100px; margin: 0; border-radius: 6px;"> <img data-src="assets/Logos/AstroDeep-2.png" style="height: 76px; margin: 0;"> <img data-src="assets/Logos/cosmostat.png" style="height: 54px; margin: 0;"></p>
+</div>
+<div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 1em;">
+<p><a href="https://arxiv.org/abs/2612.00177"><img data-src="https://img.shields.io/badge/arXiv-2612.00177-b31b1b?logo=arxiv"></a> <a href="https://github.com/DifferentiableUniverseInitiative/jax-fli"><img data-src="https://img.shields.io/badge/GitHub-jax--fli-blue?logo=github.png"></a> <a href="https://jax-fli.readthedocs.io/"><img data-src="https://img.shields.io/static/v1?label=docs&amp;message=https%3A%2F%2Fjax-fli.readthedocs.io&amp;color=blue&amp;logo=readthedocs"></a> <a href="https://askabalan-jax-fli-results.hf.space/"><img data-src="https://img.shields.io/badge/HuggingFace-Results_Explorer-yellow?logo=huggingface.png"></a></p>
+</div>
+</div>
+<div class="absolute" style="font-size: 0.42em; font-weight: 600; color: #767676; text-align: left; text-shadow: 0 0 3px #faf7f0, 0 0 3px #faf7f0;left: 0px; bottom: 0px; ">
+<p>Euclid: ESA/C. Carreau · Abell 2390: ESA/Euclid/Euclid Consortium/NASA, image processing by J.-C. Cuillandre (CEA Paris-Saclay), G. Anselmi, CC BY-SA 3.0 IGO</p>
+</div>
+</section></section>
+<section id="backup" class="title-slide slide level1 center" data-visibility="uncounted" data-background-image="PhD/7_backup/backpack_dump.svg" data-background-size="auto 86%" data-background-position="76% center" data-background-color="#faf7f0">
+<h1>Backup</h1>
+
+</section>
+
+<section>
+<section id="backup-weak-lensing" class="title-slide slide level1 center" data-visibility="uncounted">
+<h1>Backup: Weak lensing</h1>
+
+</section>
+<section id="a-survey-mask-leaks" class="slide level2" data-visibility="uncounted">
+<h2>A survey mask leaks</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="PhD/7_backup/3_weaklensing/03_masked_shear/masked_shear_masks.svg" class="quarto-figure quarto-figure-center" width="900"></p>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="PhD/7_backup/3_weaklensing/03_masked_shear/masked_shear_residual_maps.svg" class="quarto-figure quarto-figure-center" width="760"></p>
+</figure>
+</div>
+</section>
+<section id="scale-cuts-and-baryons" class="slide level2" data-visibility="uncounted">
+<h2>Scale cuts and baryons</h2>
+<div class="grid bare" style="--cols: 230px 62px 180px 62px 180px 62px 230px; --gap: 0; --align: center; margin-top: 0.3em;">
+<p><img data-src="PhD/7_backup/4_fieldlevel/13_scalecut/scalecut_map.png" width="230"></p>
+<div style="text-align: center;">
+<p><span class="kw" style="display: block; font-size: 0.75em;">map2alm</span></p>
+<p><img data-src="PhD/7_backup/2_cmb/01_sht/sht_arrow.svg" style="display: block; margin: 0 auto;" width="64"></p>
+</div>
+<p><img data-src="PhD/7_backup/4_fieldlevel/13_scalecut/scalecut_alm.png" width="180"></p>
+<div style="text-align: center;">
+<p><span class="kw" style="display: block; font-size: 0.75em;">× <span class="math inline">\(T_\ell\)</span></span></p>
+<p><img data-src="PhD/7_backup/2_cmb/01_sht/sht_arrow.svg" style="display: block; margin: 0 auto;" width="64"></p>
+</div>
+<p><img data-src="PhD/7_backup/4_fieldlevel/13_scalecut/scalecut_alm_cut.png" width="180"></p>
+<div style="text-align: center;">
+<p><span class="kw" style="display: block; font-size: 0.75em;">alm2map</span></p>
+<p><img data-src="PhD/7_backup/2_cmb/01_sht/sht_arrow.svg" style="display: block; margin: 0 auto;" width="64"></p>
+</div>
+<p><img data-src="PhD/7_backup/4_fieldlevel/13_scalecut/scalecut_map_cut.png" width="230"></p>
+</div>
+<div class="grid bare" style="--cols: 430px 1fr; --gap: 20px; --align: center; margin-top: 0.4em;">
+<div class="eqbox" style="--eq-border: #25406b; --eq-size: 0.68em; --eq-math-margin: 0.3em 0; margin: 0 auto; width: fit-content;">
+<p><span class="math display">\[T_\ell = \begin{cases} 1, &amp; \ell \le \ell_\mathrm{cut} - \ell_\mathrm{width} \\ \tfrac12\left(1 + \cos \pi x\right), &amp; \ell_\mathrm{cut} - \ell_\mathrm{width} &lt; \ell &lt; \ell_\mathrm{cut} \\ 0, &amp; \ell \ge \ell_\mathrm{cut} \end{cases}\]</span></p>
+<p><span class="math display">\[x = \frac{\ell - (\ell_\mathrm{cut} - \ell_\mathrm{width})}{\ell_\mathrm{width}}\]</span></p>
+</div>
+<p><img data-src="PhD/7_backup/4_fieldlevel/13_scalecut/scalecut_spectra.svg" width="560"></p>
+</div>
+<p><span class="credit" style="margin-top: 0.6em;">Tersenov, Guerrini, Starck &amp; Kilbinger (2026), arXiv:2609.09131</span></p>
+</section>
+<section id="intrinsic-alignment-in-the-forward-model" class="slide level2" data-visibility="uncounted">
+<h2>Intrinsic alignment in the forward model</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="PhD/7_backup/4_fieldlevel/20_intrinsic_alignment/ia_nla.png" class="quarto-figure quarto-figure-center" style="margin-top: 0; max-width: none; max-height: none;" width="1050"></p>
+</figure>
+</div>
+<p><span class="credit" style="margin-top: 0.3em;">Tsaprazi et al.&nbsp;(2022), arXiv:2112.04484</span></p>
+</section>
+<section id="photometric-redshift-uncertainty-hyperrank" class="slide level2" data-visibility="uncounted">
+<h2>Photometric redshift uncertainty: hyperrank</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="PhD/7_backup/4_fieldlevel/19_hyperrank/hyperrank_nz.svg" class="quarto-figure quarto-figure-center" style="margin-top: 0;" height="570"></p>
+</figure>
+</div>
+<p><span class="credit" style="margin-top: 0.3em;">Jeffrey et al.&nbsp;(2024), arXiv:2403.02314; Cordero et al.&nbsp;(2022)</span></p>
+</section></section>
+<section>
+<section id="backup-simulation" class="title-slide slide level1 center" data-visibility="uncounted">
+<h1>Backup: Simulation</h1>
+
+</section>
+<section id="the-ghost-zone" class="slide level2" data-visibility="uncounted">
+<h2>The ghost zone</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="PhD/7_backup/4_fieldlevel/12_ghost_zone/ghost_zone.svg" class="quarto-figure quarto-figure-center" width="1000"></p>
+</figure>
+</div>
+</section>
+<section id="painting-on-spherical-shells" class="slide level2" data-visibility="uncounted" data-transition="slide-in none-out">
+<h2>Painting on spherical shells</h2>
+<div class="row bare" style="--gap: 1.2em; --justify: center; --align: center; margin-top: 110px;">
+<div class="cell" style="width: 380px;">
+<p><img data-src="PhD/7_backup/4_fieldlevel/08_painting/particles_box.png"></p>
+<p><span class="caption" style="--cap-size: 0.7em;">evolved particles</span></p>
+</div>
+<p><span style="font-size: 3.4em; color: #6E6E6E;">⟶</span></p>
+<div class="cell" style="width: 480px;">
+<p><img data-src="PhD/7_backup/4_fieldlevel/08_painting/density_shell.png"></p>
+<p><span class="caption" style="--cap-size: 0.7em;">one HEALPix shell</span></p>
+</div>
+</div>
+</section>
+<section id="painting-on-spherical-shells-1" class="slide level2" data-visibility="uncounted" data-transition="none-in slide-out">
+<h2>Painting on spherical shells</h2>
+<p><a href="https://github.com/CMBSciPol/jax-healpy"><img data-src="https://img.shields.io/badge/GitHub-jax--healpy-blue?logo=github.png"></a></p>
+<div class="columns">
+<div class="column" style="width: 50%; text-align: center;">
+<h4 style="margin: 0.2em 0;" id="bilinear-interpolation"><span class="kw2">Bilinear interpolation</span></h4>
+<video src="PhD/7_backup/4_fieldlevel/08_painting/bilinear.mp4" class="screen-only" data-autoplay="" loop="" muted="" playsinline="" preload="auto" style="width: 82%;">
+</video>
+<p><img data-src="PhD/7_backup/4_fieldlevel/08_painting/bilinear_last.png" class="print-only" style="width:82.0%"></p>
+<div class="solutionbox" style="text-align: left;">
+<div class="solutionbox-body" style="font-size: 0.72em;">
+<p>Four pixels, weighted by the position between their centres: <code>get_interp_weights</code>, implemented in <span class="kw">jax-healpy</span></p>
+</div>
+</div>
+</div><div class="column" style="width: 50%; text-align: center;">
+<h4 style="margin: 0.2em 0;" id="radial-basis-function-interpolation"><span class="kw">Radial basis function interpolation</span></h4>
+<video src="PhD/7_backup/4_fieldlevel/08_painting/rbf_kernel.mp4" class="screen-only" data-autoplay="" loop="" muted="" playsinline="" preload="auto" style="width: 82%;">
+</video>
+<p><img data-src="PhD/7_backup/4_fieldlevel/08_painting/rbf_kernel_last.png" class="print-only" style="width:82.0%"></p>
+<div class="solutionbox" style="text-align: left;">
+<div class="solutionbox-body" style="font-size: 0.72em;">
+<p>The pixel and its eight neighbours (<code>get_all_neighbours</code>, implemented in <span class="kw">jax-healpy</span>), weighted by a Gaussian kernel of adjustable width</p>
+</div>
+</div>
+</div></div>
+</section>
+<section id="painting-rbf-against-nearest-grid-point" class="slide level2" data-visibility="uncounted">
+<h2>Painting: RBF against nearest grid point</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="PhD/7_backup/4_fieldlevel/09_painting_zoom/painting_cl_zoom.svg" class="quarto-figure quarto-figure-center" style="margin-top: 0.4em;" height="560"></p>
+</figure>
+</div>
+</section>
+<section id="impact-of-the-drift-on-the-first-shell" class="slide level2" data-visibility="uncounted">
+<h2>Impact of the drift on the first shell</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="PhD/7_backup/4_fieldlevel/07_drift_census/drift_census_shell1.svg" class="quarto-figure quarto-figure-center" style="margin-top: 0.3em;" width="900"></p>
+</figure>
+</div>
+<div class="solutionbox" style="margin-top: 0.3em;">
+<div class="solutionbox-body" style="font-size: 0.85em;">
+<p>Removes the <span class="kw">single-redshift bias</span> of wide shells: <span class="kw2">17 %</span> on the first equal-volume shell</p>
+</div>
+</div>
+</section>
+<section id="mesh-plateau-density-shells" class="slide level2" data-visibility="uncounted">
+<h2>Mesh plateau: density shells</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="PhD/7_backup/4_fieldlevel/11_mesh_plateau/mesh_plateau_density.svg" class="quarto-figure quarto-figure-center" style="margin-top: 0.6em;" width="1000"></p>
+</figure>
+</div>
+</section>
+<section id="mesh-plateau-convergence" class="slide level2" data-visibility="uncounted">
+<h2>Mesh plateau: convergence</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="PhD/7_backup/4_fieldlevel/11_mesh_plateau/mesh_plateau_kappa.svg" class="quarto-figure quarto-figure-center" style="margin-top: 0.6em;" width="1000"></p>
+</figure>
+</div>
+</section>
+<section id="starlet-ell_1-norm-against-cosmogrid" class="slide level2" data-visibility="uncounted">
+<h2>Starlet <span class="math inline">\(\ell_1\)</span> norm against CosmoGrid</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="PhD/7_backup/4_fieldlevel/14_starlet/starlet_l1.svg" class="quarto-figure quarto-figure-center" style="margin-top: 0.4em;" width="1000"></p>
+</figure>
+</div>
+</section>
+<section id="lightcone-from-a-replicated-box" class="slide level2" data-visibility="uncounted">
+<h2>Lightcone from a replicated box</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="PhD/7_backup/5_numerical/06_box_replication/box_replication.svg" class="quarto-figure quarto-figure-center" style="margin-top: 0;" height="560"></p>
+</figure>
+</div>
+<p><span class="credit" style="margin-top: 0.3em;">Sgier et al.&nbsp;(2021), arXiv:2007.05735</span></p>
+</section></section>
+<section>
+<section id="backup-field-level" class="title-slide slide level1 center" data-visibility="uncounted">
+<h1>Backup: Field level</h1>
+
+</section>
+<section id="map-des-y3-against-euclid-starlet-ell_1-norm" class="slide level2" data-visibility="uncounted">
+<h2>MAP: DES Y3 against Euclid, starlet <span class="math inline">\(\ell_1\)</span> norm</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="PhD/7_backup/4_fieldlevel/16_map_euclid/map_des_euclid_starlet.svg" class="quarto-figure quarto-figure-center" width="1000"></p>
+</figure>
+</div>
+</section>
+<section id="sampling-the-field-level-posterior" class="slide level2" data-visibility="uncounted">
+<h2>Sampling the field-level posterior</h2>
+<div class="absolute" style="font-size: 0.55em; text-align: right; line-height: 1.3;top: -16px; right: 0px; ">
+<p><span class="kw">Preliminary</span><br>not in the paper</p>
+</div>
+<div class="grid flat bare" style="--cols: 60px repeat(4, 1fr); --gap: 8px; --row-gap: 10px; --align: center; margin-top: 0.6em; text-align: center;">
+<p><span></span></p>
+<p><span class="kw" style="font-size: 0.6em;">truth</span></p>
+<p><span class="kw" style="font-size: 0.6em;">posterior draws</span></p>
+<p><span class="kw" style="font-size: 0.6em;">standard deviation</span></p>
+<p><span class="kw" style="font-size: 0.6em;">truth − draw</span></p>
+<p><span class="kw" style="font-size: 0.6em; color: #C2560A; text-align: right;">bin 2</span></p>
+<p><img data-src="PhD/7_backup/4_fieldlevel/18_sampling/kappa_truth_bin2.png" style="width: 100%; margin: 0;"></p>
+<div>
+<video src="PhD/7_backup/4_fieldlevel/18_sampling/kappa_samples_bin2.mp4" class="screen-only" data-autoplay="" loop="" muted="" playsinline="" preload="auto" style="display: block; width: 100%; margin: 0;">
+</video>
+<p><img data-src="PhD/7_backup/4_fieldlevel/18_sampling/kappa_samples_bin2_last.png" class="print-only" style="width: 100%; margin: 0;"></p>
+</div>
+<p><img data-src="PhD/7_backup/4_fieldlevel/18_sampling/kappa_std_bin2.png" style="width: 100%; margin: 0;"></p>
+<div>
+<video src="PhD/7_backup/4_fieldlevel/18_sampling/kappa_diff_bin2.mp4" class="screen-only" data-autoplay="" loop="" muted="" playsinline="" preload="auto" style="display: block; width: 100%; margin: 0;">
+</video>
+<p><img data-src="PhD/7_backup/4_fieldlevel/18_sampling/kappa_diff_bin2_last.png" class="print-only" style="width: 100%; margin: 0;"></p>
+</div>
+<p><span class="kw" style="font-size: 0.6em; color: #3B6FB6; text-align: right;">bin 3</span></p>
+<p><img data-src="PhD/7_backup/4_fieldlevel/18_sampling/kappa_truth_bin3.png" style="width: 100%; margin: 0;"></p>
+<div>
+<video src="PhD/7_backup/4_fieldlevel/18_sampling/kappa_samples_bin3.mp4" class="screen-only" data-autoplay="" loop="" muted="" playsinline="" preload="auto" style="display: block; width: 100%; margin: 0;">
+</video>
+<p><img data-src="PhD/7_backup/4_fieldlevel/18_sampling/kappa_samples_bin3_last.png" class="print-only" style="width: 100%; margin: 0;"></p>
+</div>
+<p><img data-src="PhD/7_backup/4_fieldlevel/18_sampling/kappa_std_bin3.png" style="width: 100%; margin: 0;"></p>
+<div>
+<video src="PhD/7_backup/4_fieldlevel/18_sampling/kappa_diff_bin3.mp4" class="screen-only" data-autoplay="" loop="" muted="" playsinline="" preload="auto" style="display: block; width: 100%; margin: 0;">
+</video>
+<p><img data-src="PhD/7_backup/4_fieldlevel/18_sampling/kappa_diff_bin3_last.png" class="print-only" style="width: 100%; margin: 0;"></p>
+</div>
+<p><span></span></p>
+<p><img data-src="PhD/7_backup/4_fieldlevel/18_sampling/cbar_kappa.svg" style="grid-column: span 2; width: 230px; margin: 0 auto;"></p>
+<p><img data-src="PhD/7_backup/4_fieldlevel/18_sampling/cbar_std.svg" style="width: 200px; margin: 0 auto;"></p>
+<p><img data-src="PhD/7_backup/4_fieldlevel/18_sampling/cbar_diff.svg" style="width: 200px; margin: 0 auto;"></p>
+</div>
+<div class="nice-table" style="--table-size: 0.72em; margin-top: 0.7em;">
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">MCLMC on one A100: <span class="math inline">\(128^3\)</span> initial conditions and <span class="math inline">\((\Omega_c, \sigma_8)\)</span></th>
+<th style="text-align: right;">Wall time</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Compiling the tuning step</td>
+<td style="text-align: right;">12 min</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Tuning the step size and momentum decoherence: 300 steps</td>
+<td style="text-align: right;">1 h 32 min</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Compiling the sampler</td>
+<td style="text-align: right;">1.5 min</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Sampling: 10 batches of 10 draws, one draw every 5 steps</td>
+<td style="text-align: right;">15.5 min per batch</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Total</strong></td>
+<td style="text-align: right;"><strong>≈ 4 h 20 min</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="field-level-posterior-starlet-ell_1-norm" class="slide level2" data-visibility="uncounted">
+<h2>Field-level posterior: starlet <span class="math inline">\(\ell_1\)</span> norm</h2>
+<div class="grid bare" style="--cols: 110px 600px; --gap: 10px; --row-gap: 2px; --align: center; justify-content: center; margin-top: 0.2em;">
+<p><span class="kw" style="font-size: 0.6em; color: #C2560A; text-align: right;">bin 2<br>ℓ₁ norm</span></p>
+<div>
+<video src="PhD/7_backup/4_fieldlevel/18_sampling/starlet_l1_bin2.mp4" class="screen-only" data-autoplay="" loop="" muted="" playsinline="" preload="auto" style="display: block; width: 600px; margin: 0;">
+</video>
+<p><img data-src="PhD/7_backup/4_fieldlevel/18_sampling/starlet_l1_bin2_last.png" class="print-only" style="width: 600px; margin: 0;"></p>
+</div>
+<p><span class="kw" style="font-size: 0.6em; color: #C2560A; text-align: right;">bin 2<br>draw − truth</span></p>
+<div>
+<video src="PhD/7_backup/4_fieldlevel/18_sampling/starlet_resid_bin2.mp4" class="screen-only" data-autoplay="" loop="" muted="" playsinline="" preload="auto" style="display: block; width: 600px; margin: 0;">
+</video>
+<p><img data-src="PhD/7_backup/4_fieldlevel/18_sampling/starlet_resid_bin2_last.png" class="print-only" style="width: 600px; margin: 0;"></p>
+</div>
+<p><span class="kw" style="font-size: 0.6em; color: #3B6FB6; text-align: right;">bin 3<br>ℓ₁ norm</span></p>
+<div>
+<video src="PhD/7_backup/4_fieldlevel/18_sampling/starlet_l1_bin3.mp4" class="screen-only" data-autoplay="" loop="" muted="" playsinline="" preload="auto" style="display: block; width: 600px; margin: 0;">
+</video>
+<p><img data-src="PhD/7_backup/4_fieldlevel/18_sampling/starlet_l1_bin3_last.png" class="print-only" style="width: 600px; margin: 0;"></p>
+</div>
+<p><span class="kw" style="font-size: 0.6em; color: #3B6FB6; text-align: right;">bin 3<br>draw − truth</span></p>
+<div>
+<video src="PhD/7_backup/4_fieldlevel/18_sampling/starlet_resid_bin3.mp4" class="screen-only" data-autoplay="" loop="" muted="" playsinline="" preload="auto" style="display: block; width: 600px; margin: 0;">
+</video>
+<p><img data-src="PhD/7_backup/4_fieldlevel/18_sampling/starlet_resid_bin3_last.png" class="print-only" style="width: 600px; margin: 0;"></p>
+</div>
+</div>
+</section>
+<section id="cosmology-only-inference" class="slide level2" data-visibility="uncounted">
+<h2>Cosmology-only inference</h2>
+<div class="row flat bare" style="--gap: 40px; --justify: center; margin-top: 0.3em;">
+<p><img data-src="PhD/7_backup/4_fieldlevel/18_sampling/posterior_nb17.svg" style="height: 480px; flex: none; margin: 0;"></p>
+<div class="nice-table" style="--table-size: 0.8em; flex: none;">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">NUTS, initial conditions at the truth</th>
+<th style="text-align: right;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Warmup</td>
+<td style="text-align: right;">100 iterations</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Sampling</td>
+<td style="text-align: right;">10 batches of 10 draws</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\Omega_c\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(0.2603 \pm 0.0013\)</span> (truth 0.2607)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\sigma_8\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(0.8102 \pm 0.0025\)</span> (truth 0.8102)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Wall time</strong></td>
+<td style="text-align: right;"><strong>4 h 56 min</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section></section>
+<section>
+<section id="backup-numerical-and-technical-details" class="title-slide slide level1 center" data-visibility="uncounted">
+<h1>Backup: Numerical and technical details</h1>
+
+</section>
+<section id="distributed-fourier-transform" class="slide level2" data-visibility="uncounted">
+<h2>Distributed Fourier transform</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="PhD/7_backup/5_numerical/02_distributed/jaxdecomp_fft.svg" class="quarto-figure quarto-figure-center" style="margin-top: 0.4em;" height="540"></p>
+</figure>
+</div>
+</section>
+<section id="distributed-transpositions" class="slide level2" data-visibility="uncounted">
+<h2>Distributed transpositions</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="PhD/7_backup/5_numerical/02_distributed/decomp2d.gif" class="quarto-figure quarto-figure-center" style="margin-top: 0.4em;" height="540"></p>
+</figure>
+</div>
+</section>
+<section id="halo-exchange" class="slide level2" data-visibility="uncounted">
+<h2>Halo exchange</h2>
+<video src="PhD/7_backup/5_numerical/03_halo_exchange/halo_exchange.mp4" class="screen-only" data-autoplay="" loop="" muted="" playsinline="" preload="auto" style="display: block; width: 1000px; max-width: none; margin: 4.5em auto 0;">
+</video>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="PhD/7_backup/5_numerical/03_halo_exchange/halo_exchange_last.png" class="print-only quarto-figure quarto-figure-center" style="margin-top: 4.5em;" width="1000"></p>
+</figure>
+</div>
+</section>
+<section id="particle-mesh-against-moving-mesh" class="slide level2" data-visibility="uncounted">
+<h2>Particle mesh against moving mesh</h2>
+<div class="absolute bare" style="display: flex; align-items: center; gap: 10px;top: -12px; right: 0px; ">
+<p><img data-src="PhD/5_contribution/compsep/12_selection/jean_zay_logo.png" height="58"></p>
+<p><span style="font-size: 0.55em; line-height: 1.25; color: #2E2E2E;">Jean Zay, IDRIS<br>NVIDIA H100 GPUs</span></p>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="PhD/7_backup/5_numerical/05_moving_mesh/moving_mesh_scaling.svg" class="quarto-figure quarto-figure-center" style="margin-top: 0.3em;" width="1000"></p>
+</figure>
+</div>
+
+
+</section></section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+<p>Wassim Kabalan - Euclid Consortium - Université Paris Cité APC/CNRS</p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="../site_libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="../site_libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="../site_libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="../site_libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="../site_libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="../site_libs/revealjs/plugin/search/search.js"></script>
+  <script src="../site_libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="../site_libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': true,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"\u003ci class=\"fas fa-gear\">\u003c/i>","content":"\u003cul class=\"slide-menu-items\">\n\u003cli class=\"slide-tool-item active\" data-item=\"0\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\">\u003ckbd>f\u003c/kbd> Fullscreen\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"1\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\">\u003ckbd>s\u003c/kbd> Speaker View\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"2\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\">\u003ckbd>o\u003c/kbd> Slide Overview\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"3\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\">\u003ckbd>e\u003c/kbd> PDF Export Mode\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"4\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\">\u003ckbd>r\u003c/kbd> Scroll View Mode\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"5\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\">\u003ckbd>?\u003c/kbd> Keyboard Help\u003c/a>\u003c/li>\n\u003c/ul>"}],"openButton":true,"openButtonLabel":"Slide menu"},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: true,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'slide',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'slide',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1050,
+
+        height: 700,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <script>
+    // Deck JS shared by every deck, included via include-after-body. Jobs, all tied to the CSS in
+    // css/custom.scss:
+    //
+    // 1. Videos: a video plays while its fragment is on screen and pauses
+    //    (and rewinds) as soon as it hides or the slide changes, so every run of
+    //    the animation starts from the beginning.
+    // 2. GIFs (played once, no loop) restart whenever they come on screen: when
+    //    their fragment is shown, and when their slide is entered by any route
+    //    (forward, back, jump), so the animation never shows up frozen. A GIF is hidden
+    //    while its fresh copy loads, so its old last frame never flashes before frame 0.
+    // 3. Full-bleed slides: the .bleed-tag / .bleed-credit children of a
+    //    .bleed-slide move into the slide's background layer, which spans the
+    //    whole viewport, so they sit in the true screen corners at any aspect.
+
+    (function () {
+      function ready(fn) {
+        if (document.readyState !== "loading") fn();
+        else document.addEventListener("DOMContentLoaded", fn);
+      }
+
+      ready(function () {
+        // ---------------------------------------------------------------- video
+        // the fragment itself may be the video
+        function videosIn(root) {
+          if (!root) return [];
+          const vids = Array.from(root.querySelectorAll("video"));
+          if (root.matches && root.matches("video")) vids.push(root);
+          return vids;
+        }
+
+        // a video inside a later fragment waits for its own click
+        function playVideos(root) {
+          videosIn(root).forEach(function (v) {
+            if (hiddenByFragment(v, root)) return;
+            try {
+              v.currentTime = 0;
+              v.play();
+            } catch (e) { /* autoplay quirks are harmless here */ }
+          });
+        }
+
+        function stopVideos(root) {
+          videosIn(root).forEach(function (v) {
+            try {
+              v.pause();
+              v.currentTime = 0;
+            } catch (e) { /* ignore */ }
+          });
+        }
+
+        function pauseElsewhere(current) {
+          document.querySelectorAll(".reveal video").forEach(function (v) {
+            if (current && current.contains(v)) return;
+            try {
+              v.pause();
+              v.currentTime = 0;
+            } catch (e) { /* ignore */ }
+          });
+        }
+
+        // The deck is rendered by Quarto's revealjs, so Reveal is defined by the
+        // time the scripts at the end of <body> run.
+        if (typeof Reveal === "undefined") return;
+
+        // ---------------------------------------------------------------- bleed
+        function moveBleedOverlays() {
+          document.querySelectorAll(".reveal .slides section.bleed-slide").forEach(function (slide) {
+            const bg = Reveal.getSlideBackground(slide);
+            if (!bg) return;
+            const layer = document.createElement("div");
+            layer.className = "bleed-layer";
+            slide.querySelectorAll(":scope > .bleed-tag, :scope > .bleed-credit, :scope > p > .bleed-credit").forEach(function (el) {
+              layer.appendChild(el);
+            });
+            bg.appendChild(layer);
+          });
+        }
+        if (Reveal.isReady()) moveBleedOverlays();
+        else Reveal.on("ready", moveBleedOverlays);
+
+        // ---------------------------------------------------------------- gif
+        // a fade-out fragment is on screen until it is shown; the others only once shown
+        function fragmentHides(n) {
+          if (!n.classList.contains("fragment")) return false;
+          const shown = n.classList.contains("visible");
+          if (n.classList.contains("fade-out")) return shown;
+          if (n.classList.contains("fade-in-then-out")) return !n.classList.contains("current-fragment");
+          return !shown;
+        }
+
+        function hiddenByFragment(el, root) {
+          for (let n = el; n && n !== root.parentElement; n = n.parentElement) {
+            if (fragmentHides(n)) return true;
+          }
+          return false;
+        }
+
+        function restartGifs(root) {
+          if (!root) return;
+          // the fragment itself may be the image; include it
+          const imgs = Array.from(root.querySelectorAll('img[src*=".gif"]'));
+          if (root.matches && root.matches('img[src*=".gif"]')) imgs.push(root);
+          imgs.forEach(function (img) {
+            if (hiddenByFragment(img, root)) return;
+            // a fresh URL forces the browser to decode the GIF again from frame 0;
+            // re-setting the same src is ignored by Chrome's image cache
+            const base = img.getAttribute("src").split("?")[0];
+            // until the fresh copy has loaded the browser keeps painting the old one, stopped on
+            // its last frame, so the GIF stays hidden (layout kept) and whatever lies under it shows
+            const show = function () { img.style.visibility = ""; };
+            img.style.visibility = "hidden";
+            img.addEventListener("load", show, { once: true });
+            img.addEventListener("error", show, { once: true });
+            img.setAttribute("src", base + "?t=" + Date.now());
+          });
+        }
+
+        // e.fragment is only the first element of the step; elements sharing a
+        // data-fragment-index (a fade-out and a fade-in swapping places) are in e.fragments
+        // A fade-out fragment works the other way round: showing it hides what it holds, so its
+        // videos stop, and stepping back over it brings them back from the start.
+        Reveal.on("fragmentshown", function (e) {
+          (e.fragments || [e.fragment]).forEach(function (f) {
+            if (f.classList.contains("fade-out")) stopVideos(f);
+            else playVideos(f);
+            restartGifs(f);
+          });
+        });
+        Reveal.on("fragmenthidden", function (e) {
+          (e.fragments || [e.fragment]).forEach(function (f) {
+            if (f.classList.contains("fade-out")) playVideos(f);
+            else stopVideos(f);
+          });
+        });
+        Reveal.on("slidechanged", function (e) {
+          pauseElsewhere(e.currentSlide);
+          restartGifs(e.currentSlide);
+        });
+        // Opening the deck on a slide (reload, jump by URL) fires no slide event.
+        function onEnter() {
+          restartGifs(Reveal.getCurrentSlide());
+        }
+        if (Reveal.isReady()) onEnter();
+        else Reveal.on("ready", onEnter);
+      });
+    })();
+    </script>
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp("https:\/\/ASKabalan\.github\.io\/slides\/");
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+          window.quartoDecorateExternalLinks = function (root) {
+         var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+              if (!link.classList.contains('no-external-icon')) {
+              }
+            }
+          }
+          };
+          window.quartoDecorateExternalLinks(window.document);
+        // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+        // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+        const hideOnEscAndFocusOut = {
+          name: 'hideOnEscAndFocusOut',
+          defaultValue: true,
+          fn(instance) {
+            const dismiss = () => {
+              // A show scheduled by the trigger delay would otherwise reopen it
+              instance.clearDelayTimeouts();
+              instance.hide();
+            };
+            const onKeyDown = (event) => {
+              if (event.key !== 'Escape') {
+                return;
+              }
+              // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+              // except an open reveal.js slide menu, which Esc should close too.
+              // The menu handles keys only when its keyboard option is on.
+              const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+                window.Reveal.getConfig().menu?.keyboard !== false;
+              if (!menuHandlesEsc) {
+                event.stopPropagation();
+              }
+              if (instance.popper.contains(window.document.activeElement)) {
+                // Disabled while refocusing so the focus trigger does not reopen it
+                instance.disable();
+                instance.reference.focus();
+                instance.enable();
+              }
+              dismiss();
+            };
+            const onFocusOut = (event) => {
+              const target = event.relatedTarget;
+              if (target && !instance.reference.contains(target) &&
+                  !instance.popper.contains(target)) {
+                dismiss();
+              }
+            };
+            // On the trigger too: a click trigger (code-annotations: select) has no
+            // blur handling. Attached for the instance's lifetime so leaving the
+            // trigger also cancels a show still pending on the trigger delay.
+            instance.reference.addEventListener('focusout', onFocusOut);
+            return {
+              onShow() {
+                window.document.addEventListener('keydown', onKeyDown, true);
+                instance.popper.addEventListener('focusout', onFocusOut);
+              },
+              onHide() {
+                window.document.removeEventListener('keydown', onKeyDown, true);
+                instance.popper.removeEventListener('focusout', onFocusOut);
+              },
+              onDestroy() {
+                instance.reference.removeEventListener('focusout', onFocusOut);
+              },
+            };
+          },
+        };
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+            plugins: [hideOnEscAndFocusOut],
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

@@ -1,51 +1,55 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://ASKabalan.github.io/slides/index.html</loc>
-    <lastmod>2026-11-09T08:56:36.727Z</lastmod>
-  </url>
-  <url>
-    <loc>https://ASKabalan.github.io/slides/2025_05_BDL_School/index.html</loc>
-    <lastmod>2026-11-09T08:56:34.281Z</lastmod>
-  </url>
-  <url>
-    <loc>https://ASKabalan.github.io/slides/2025_11_LSST/index.html</loc>
-    <lastmod>2026-11-09T08:56:34.282Z</lastmod>
-  </url>
-  <url>
-    <loc>https://ASKabalan.github.io/slides/template/index.html</loc>
-    <lastmod>2026-11-09T08:56:36.729Z</lastmod>
+    <loc>https://ASKabalan.github.io/slides/2025_07_CSI/index.html</loc>
+    <lastmod>2026-12-14T15:13:51.541Z</lastmod>
   </url>
   <url>
     <loc>https://ASKabalan.github.io/slides/2024_10_CSI/index.html</loc>
-    <lastmod>2026-11-09T08:56:34.280Z</lastmod>
+    <lastmod>2026-12-14T15:13:51.540Z</lastmod>
   </url>
   <url>
-    <loc>https://ASKabalan.github.io/slides/2025_05_BDL/index.html</loc>
-    <lastmod>2026-11-09T08:56:34.281Z</lastmod>
-  </url>
-  <url>
-    <loc>https://ASKabalan.github.io/slides/2025_10_AI/index.html</loc>
-    <lastmod>2026-11-09T08:56:34.282Z</lastmod>
-  </url>
-  <url>
-    <loc>https://ASKabalan.github.io/slides/2025_07_CSI/index.html</loc>
-    <lastmod>2026-11-09T08:56:34.281Z</lastmod>
+    <loc>https://ASKabalan.github.io/slides/index.html</loc>
+    <lastmod>2026-12-14T15:13:53.375Z</lastmod>
   </url>
   <url>
     <loc>https://ASKabalan.github.io/slides/2024_11_CoPhy/index.html</loc>
-    <lastmod>2026-11-09T08:56:34.280Z</lastmod>
+    <lastmod>2026-12-14T15:13:51.540Z</lastmod>
   </url>
   <url>
     <loc>https://ASKabalan.github.io/slides/prompt.html</loc>
-    <lastmod>2026-11-09T08:56:36.727Z</lastmod>
+    <lastmod>2026-12-14T15:13:53.375Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ASKabalan.github.io/slides/2026_12_Euclid/index.html</loc>
+    <lastmod>2026-12-14T15:13:52.324Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ASKabalan.github.io/slides/2025_05_BDL/index.html</loc>
+    <lastmod>2026-12-14T15:13:51.541Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ASKabalan.github.io/slides/template/index.html</loc>
+    <lastmod>2026-12-14T15:13:53.376Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ASKabalan.github.io/slides/2025_10_AI/index.html</loc>
+    <lastmod>2026-12-14T15:13:51.542Z</lastmod>
   </url>
   <url>
     <loc>https://ASKabalan.github.io/slides/2024_06_LSST_FR/index.html</loc>
-    <lastmod>2026-11-09T08:56:34.280Z</lastmod>
+    <lastmod>2026-12-14T15:13:51.540Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ASKabalan.github.io/slides/2025_11_LSST/index.html</loc>
+    <lastmod>2026-12-14T15:13:51.542Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ASKabalan.github.io/slides/2025_05_BDL_School/index.html</loc>
+    <lastmod>2026-12-14T15:13:51.541Z</lastmod>
   </url>
   <url>
     <loc>https://ASKabalan.github.io/slides/2026_10_PhD/index.html</loc>
-    <lastmod>2026-11-09T08:56:35.325Z</lastmod>
+    <lastmod>2026-12-14T15:13:52.318Z</lastmod>
   </url>
 </urlset>
