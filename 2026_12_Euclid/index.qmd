@@ -1,0 +1,1509 @@
+---
+title: "Differentiable forward modelling for field-level inference in Stage IV weak lensing surveys"
+subtitle: "arXiv:2612.00177"
+
+author:
+  - name: "Wassim Kabalan"
+  - name: "François Lanusse"
+  - name: "Alexandre Boucaud"
+  - name: "Natalia Porqueres"
+
+kicker: "Euclid Consortium"
+title-scale: 0.8
+affiliation: '[PhD Université Paris Cité, APC/CNRS<br/>[Research Associate at The Alan Turing Institute]{style="font-size: 0.85em;"}]{style="display: inline-block; vertical-align: top; text-align: left;"}'
+image-credit: "Euclid: ESA/C. Carreau · Abell 2390: ESA/Euclid/Euclid Consortium/NASA, image processing by J.-C. Cuillandre (CEA Paris-Saclay), G. Anselmi, CC BY-SA 3.0 IGO"
+slides-url: "https://askabalan.github.io/slides/2026_12_Euclid/"
+slides-url-text: "askabalan.github.io/slides/2026_12_Euclid"
+logos:
+  - src: "assets/Logos/APC.png"
+    height: 80px
+  - src: "assets/Logos/AstroDeep-2.png"
+    height: 150px
+  - src: "assets/Logos/cosmostat.png"
+    height: 80px
+
+image: "PhD/5_contribution/fli/01_pipeline/pipeline.svg"
+date: "December 2026"
+date-format: "MMMM YYYY"
+footer: "Wassim Kabalan - Euclid Consortium - Université Paris Cité APC/CNRS"
+
+format:
+  revealjs:
+    theme: [default, css/custom.scss]
+    incremental: false
+    transition: slide
+    background-transition: slide
+    presentation-size: max-scale
+    highlight-style: github
+    slide-number: true
+    fragment-in-url: true
+    pdfSeparateFragments: true
+    template-partials:
+      - css/title-slide.html
+    include-after-body: css/deck.html
+    auto-stretch: false
+output: revealjs
+
+# Quarto copies the files that markdown images and the YAML point to, but not the src of a raw
+# <video>: list the slide videos here or the published site has none of them.
+resources:
+  - "PhD/5_contribution/fli/10_map/map_run.mp4"
+  - "PhD/5_contribution/fli/10_map/map_first.png"
+  - "PhD/5_contribution/fli/11_conclusion/moving_mesh.mp4"
+  - "PhD/7_backup/4_fieldlevel/08_painting/bilinear.mp4"
+  - "PhD/7_backup/4_fieldlevel/08_painting/rbf_kernel.mp4"
+  - "PhD/7_backup/4_fieldlevel/18_sampling/kappa_samples_bin2.mp4"
+  - "PhD/7_backup/4_fieldlevel/18_sampling/kappa_diff_bin2.mp4"
+  - "PhD/7_backup/4_fieldlevel/18_sampling/kappa_samples_bin3.mp4"
+  - "PhD/7_backup/4_fieldlevel/18_sampling/kappa_diff_bin3.mp4"
+  - "PhD/7_backup/4_fieldlevel/18_sampling/starlet_l1_bin2.mp4"
+  - "PhD/7_backup/4_fieldlevel/18_sampling/starlet_resid_bin2.mp4"
+  - "PhD/7_backup/4_fieldlevel/18_sampling/starlet_l1_bin3.mp4"
+  - "PhD/7_backup/4_fieldlevel/18_sampling/starlet_resid_bin3.mp4"
+  - "PhD/7_backup/5_numerical/03_halo_exchange/halo_exchange.mp4"
+
+title-slide-attributes:
+  data-visibility: "uncounted"
+  data-hide-chrome: "true"
+  data-background-image: "figures/euclid_spacecraft_abell2390.png"
+  data-background-size: cover
+  data-background-position: "right bottom"
+  data-background-opacity: "0.4"
+  data-notes: |
+    *About 30 s*
+
+    Thank you for the opportunity to present my paper, **Differentiable forward modelling for field-level inference in Stage IV weak lensing surveys**, with François Lanusse, Alexandre Boucaud and Natalia Porqueres.
+
+    I did this work in the **last year of my PhD**, at **APC in Paris**. I am now a **research associate** at the **Alan Turing Institute** in London.
+
+    To set the stage, let me start with something you all know very well.
+
+---
+
+# From model to observation: weak gravitational lensing {data-notes="<p><em>5 s</em></p><p>How do we go from <strong>weak lensing data</strong> to <strong>cosmology</strong>?</p>"}
+
+## From shear to cosmology
+
+::: {.notes}
+*About 1 min · 2 clicks*
+
+This is the **classical pipeline**. On the data side, we measure the **galaxy shapes**, which give us the **shear**. With the inverse **Kaiser–Squires** relation, we obtain a **convergence map** in each tomographic bin, and we measure its **angular power spectrum**.
+
+*▸ Click 1/2*
+
+On the theory side, we start from the **cosmological parameters**, such as the amount of matter. We compute the theoretical **matter power spectrum**, and we project it with the **Limber approximation** and the **lensing kernels** into a **predicted C_ℓ**.
+
+*▸ Click 2/2*
+
+By comparing the measured and the predicted spectra, we **infer the cosmology**. This traditional analysis **compresses the maps** into angular power spectra, what we call the **two-point correlation function**.
+
+This compression keeps only **part of the information** in the maps.
+:::
+
+:::::: {.grid .bare style="--cols: 62px 125px 50px 176px 70px 150px 50px 140px 150px; grid-template-rows: 300px 50px 190px; justify-content: start; --gap: 2px; --row-gap: 0; margin-top: 0.2em;"}
+::: {style="font-size: 0.6em; font-weight: 700; letter-spacing: 0.05em; color: #C2560A;"}
+DATA
+:::
+
+::: {.cell}
+![](PhD/3_observation/weaklensing/03_convergence_shear/galaxy_shapes_vertical.png){style="width: 82px;"}
+
+[galaxy\
+shapes]{.caption style="--cap-size: 0.62em; --cap-lh: 1.2; margin-top: 0.15em;"}
+:::
+
+::: {style="text-align: center; line-height: 0;"}
+[]{.arrow style="--len: 50px; --w: 4px; --head: 18px;"}
+:::
+
+::: {.cell}
+![](PhD/3_observation/weaklensing/06_kaiser_squires/gamma1.gif){.screen-only style="width: 150px;"}
+![](PhD/3_observation/weaklensing/06_kaiser_squires/gamma1.png){.print-only style="width: 150px;"}
+
+[shear $\gamma_1, \gamma_2$]{.caption style="--cap-size: 0.62em; --cap-lh: 1.2; margin-top: 0.15em;"}
+:::
+
+::: {style="text-align: center;"}
+[Inverse Kaiser–Squires]{style="display: block; font-size: 0.55em; color: #6E6E6E; line-height: 1.15; margin-bottom: 3px;"}
+
+[]{.arrow style="--len: 64px; --w: 4px; --head: 18px;"}
+:::
+
+::: {.cell}
+![](PhD/3_observation/weaklensing/06_kaiser_squires/kappa.gif){.screen-only style="width: 140px;"}
+![](PhD/3_observation/weaklensing/06_kaiser_squires/kappa.png){.print-only style="width: 140px;"}
+
+[convergence $\kappa$ per bin]{.caption style="--cap-size: 0.62em; --cap-lh: 1.2; margin-top: 0.15em;"}
+:::
+
+::: {style="text-align: center; line-height: 0;"}
+[]{.arrow style="--len: 50px; --w: 4px; --head: 18px;"}
+:::
+
+::: {style="border: 2px solid #C2560A; border-radius: 10px; padding: 0.4em 0.45em; font-size: 0.72em; line-height: 1.35; background: #FFFFFF; text-align: center;"}
+measured\
+$\hat C_\ell^{\,ij}$
+:::
+
+::: {style="grid-column: 1 / 9; height: 1px;"}
+:::
+
+::: {.fragment fragment-index=1 style="font-size: 0.6em; font-weight: 700; letter-spacing: 0.05em; color: #521463; text-align: center;"}
+THEORY
+:::
+
+::: {.fragment fragment-index=1 style="border: 2px solid #521463; border-radius: 10px; padding: 0.4em 0.45em; font-size: 0.72em; line-height: 1.35; background: #FFFFFF; text-align: center; white-space: nowrap;"}
+$\theta = (\Omega_\mathrm{m}, \dots)$
+:::
+
+::: {.fragment fragment-index=1 style="text-align: center; line-height: 0;"}
+[]{.arrow style="--len: 50px; --w: 4px; --head: 18px;"}
+:::
+
+::: {.cell .fragment fragment-index=1}
+![](PhD/3_observation/weaklensing/07_matter_spectrum/pk_lin_nl_plain.svg){style="width: 172px;"}
+
+[matter spectrum $P(k, z)$]{.caption style="--cap-size: 0.62em; --cap-lh: 1.2; margin-top: 0.15em;"}
+:::
+
+::: {.fragment fragment-index=1 style="text-align: center; grid-column: span 3;"}
+[Limber, with the lensing kernels $q_i(\chi)$]{style="display: block; font-size: 0.55em; color: #6E6E6E; line-height: 1.15; margin-bottom: 3px;"}
+
+[]{.arrow style="--len: 250px; --w: 4px; --head: 18px;"}
+:::
+
+::: {.fragment fragment-index=1 style="border: 2px solid #521463; border-radius: 10px; padding: 0.4em 0.45em; font-size: 0.72em; line-height: 1.35; background: #FFFFFF; text-align: center;"}
+predicted\
+$C_\ell^{\,ij}(\theta)$
+:::
+
+:::: {.row .flat .fragment fragment-index=2 style="grid-column: 9; grid-row: 1 / 4; align-self: start; margin-top: 150px; height: 295px; --gap: 0;"}
+![](PhD/3_observation/weaklensing/07_matter_spectrum/compare_bracket.svg){style="width: 30px; height: 295px; flex: none;"}
+
+::: {style="border: 2px solid #2E2E2E; border-radius: 10px; padding: 0.5em 0.6em; font-size: 0.75em; line-height: 1.35; background: #FFFFFF; text-align: center; margin-left: 6px;"}
+compare\
+↓\
+[infer $\theta$]{style="color: #C2560A; font-weight: 700;"}
+:::
+::::
+::::::
+
+::: {.fragment fragment-index=2}
+:::: {.solutionbox style="margin-top: 0.3em;"}
+::: {.solutionbox-body style="font-size: 0.8em;"}
+- In traditional anaysis we compress the maps into [angular power spectra $C_\ell$]{.kw}.
+- This is called a [two-point correlation function (2PCF)]{.kw}
+:::
+::::
+:::
+
+## Beyond the two-point function
+
+::: {.notes}
+*About 2 min · 5 clicks*
+
+To see the limitation of the two-point correlation function, here are two fields. On the left, the **cosmic web**, a **non-Gaussian**, non-linear field. On the right, a **Gaussian** field.
+
+*▸ Click 1/5*
+
+These two fields look **nothing alike**, but they have **exactly the same power spectrum**.
+
+*▸ Click 2/5*
+
+The two-point correlation function captures only the **Gaussian features** of a field. The **non-Gaussian information** is lost in the compression.
+
+*▸ Click 3/5*
+
+To go beyond the two-point correlation function, we use **simulations**. A **forward model** A predicts the data **d-hat** from the **initial conditions s** and the **cosmology θ**, and a **likelihood** compares this prediction with the data.
+
+We can do this in two ways. In **implicit inference**, also called simulation-based inference, the simulator is a **black box** that marginalises over the nuisance parameters. We compress its output into **summary statistics**, such as higher-order statistics, and we learn the likelihood or the posterior from simulations.
+
+*▸ Click 4/5*
+
+In **explicit inference**, we write the likelihood of the **full field**, and we infer the **cosmology** and the **initial conditions jointly**.
+
+*▸ Click 5/5*
+
+Explicit inference is **more interpretable** than implicit inference, but it comes at a **higher computational cost**. For such **high-dimensional** problems, we need **differentiable likelihoods**. Per independent sample, a random walk needs of order **d** likelihood evaluations, where d is the **number of parameters**: millions to billions for the initial conditions. **Hamiltonian Monte Carlo**, which requires a **differentiable likelihood**, scales as **d to the one quarter**.
+
+Why do we need this now? The two-point function already limits **current surveys**.
+:::
+
+::: {.r-stack}
+:::: {.fragment .fade-out fragment-index=3 style="width: 100%;"}
+::: {.r-stack}
+:::: {.columns style="width: 100%;"}
+::: {.column style="width: 50%; text-align: center;"}
+![](PhD/3_observation/weaklensing/08_two_point_limits/cosmic_web.gif){.screen-only width="265px" style="margin: 0.4em 0 0;"}
+![](PhD/3_observation/weaklensing/08_two_point_limits/cosmic_web.png){.print-only width="265px" style="margin: 0.4em 0 0;"}
+
+[the cosmic web, [non-Gaussian]{.kw}]{style="font-size: 0.75em;"}
+:::
+
+::: {.column style="width: 50%; text-align: center;"}
+![](PhD/3_observation/weaklensing/08_two_point_limits/gaussian.gif){.screen-only width="265px" style="margin: 0.4em 0 0;"}
+![](PhD/3_observation/weaklensing/08_two_point_limits/gaussian.png){.print-only width="265px" style="margin: 0.4em 0 0;"}
+
+[a [Gaussian]{.kw} field]{style="font-size: 0.75em;"}
+:::
+::::
+
+:::: {.figcadre .fragment fragment-index=1 style="width: 40%; margin-top: 11.5em;"}
+::: {.figcadre-body}
+![](PhD/3_observation/weaklensing/08_two_point_limits/cl_overlay.svg){width="100%" style="margin: 0.4em 0 0;"}
+:::
+::::
+:::
+
+:::: {.fragment fragment-index=2 style="width: 100%;"}
+::: {.solutionbox}
+::: {.solutionbox-body style="font-size: 0.85em;"}
+- The 2PCF captures only the [Gaussian features]{.kw} of a field
+:::
+:::
+::::
+::::
+
+:::: {.fragment .fade-in fragment-index=3 style="width: 100%;"}
+::: {.grid style="--cols: auto auto; --gap: 2em; --align: center; justify-content: center; margin: 0.2em 0 0.3em;"}
+::: {.eqbox style="--eq-size: 0.85em; --eq-math-margin: 0.1em 0; --eq-pad: 0.2em 1em; margin: 0; text-align: center;"}
+$$\hat{\mathbf{d}} = \mathcal{A}(\mathbf{s},\boldsymbol\theta)$$
+:::
+
+::: {.eqbox style="--eq-size: 0.85em; --eq-math-margin: 0.1em 0; --eq-pad: 0.2em 1em; margin: 0; text-align: center;"}
+$$-\ln\mathcal{L}(\boldsymbol\theta,\mathbf{s}) \;\propto\; \frac{\lVert \hat{\mathbf{d}} - \mathbf{d} \rVert_2^2}{\sigma^2}$$
+:::
+:::
+
+::: {.grid style="--cols: 1.3fr 1.3fr 1.4fr; --gap: 1.2em; --align: center;"}
+::: {style="text-align: center;"}
+[Implicit inference]{.kw2}
+
+![](PhD/4_inference/02_forward_modelling/implicit.svg){width="100%" style="margin: 0.1em auto 0;"}
+:::
+
+::: {.fragment fragment-index=4 style="text-align: center;"}
+[Explicit inference]{.kw}
+
+![](PhD/4_inference/02_forward_modelling/explicit.svg){width="100%" style="margin: 0.1em auto 0;"}
+:::
+
+::: {style="align-self: start;"}
+:::: {.fragment fragment-index=4}
+[Joint probabilistic modelling]{.kw2}
+
+::: {.eqbox style="--eq-math-margin: 0.25em 0; --eq-pad: 0.15em 0.6em; width: fit-content; max-width: 100%; box-sizing: border-box; margin: 0.3em 0 0; --eq-size: 0.72em; --eq-border: #521463;"}
+$$p(\boldsymbol\theta,\mathbf{s}\mid\mathbf{d}) \;\propto\; \underbrace{p(\mathbf{d}\mid\mathbf{s},\boldsymbol\theta)}_{\text{likelihood}}\;\underbrace{p(\mathbf{s}\mid\boldsymbol\theta)}_{\text{latent prior}}\;\underbrace{p(\boldsymbol\theta)}_{\text{prior}}$$
+:::
+::::
+
+:::: {.fragment fragment-index=5}
+::: {.solutionbox}
+::: {.solutionbox-body style="font-size: 0.9em;"}
+- Explicit inference is more [interpretable]{.kw} than its implicit counterpart, but it comes at a [higher computational cost]{.kw}
+- For high-dimensional problems, [differentiable likelihoods]{.kw} are required: likelihood evaluations per independent sample, random walk $\sim$ [$d$]{.kw2}, HMC $\sim$ [$d^{1/4}$]{.kw2} [Neal (2011); Beskos et al. (2013)]{.credit}
+:::
+:::
+::::
+:::
+:::
+::::
+:::
+
+## Limitation of the two-point analysis {#two-point-degeneracy}
+
+::: {.notes}
+*About 45 s · 1 click*
+
+Here are the **DES Y6** cosmic shear constraints on **Ω_m**, the amount of matter in the Universe, and **σ_8**, the **clumpiness** of matter on 8 Mpc/h scales. The contours form a long **degeneracy band**: the two-point correlation function cannot constrain these two parameters **separately**.
+
+*▸ Click 1/1*
+
+To extract more information from our data, we need to go beyond the two-point function, to **higher-order statistics** and ultimately to the **full field**.
+
+For the **full field**, we need a **differentiable forward model** at **Stage IV** scale.
+:::
+
+::::: {.figcadre style="width: fit-content; margin: 0.2em auto 0;"}
+::: {.figcadre-header}
+DES Y6 cosmic shear (2026)
+:::
+
+::: {.figcadre-body style="text-align: center;"}
+![](PhD/3_observation/weaklensing/09_banana/des_y6_om_s8.svg){height="410px" style="margin: 0;"}
+:::
+:::::
+
+[DES Y6 cosmic shear, DES Collaboration (2026), arXiv:2602.10065, Fig. 3 · CMB: *Planck* 2018, ACT DR6 and SPT-3G, TT+TE+EE+lowE, no lensing]{.credit}
+
+::: {.fragment}
+:::: {.solutionbox style="margin-top: 0.3em;"}
+::: {.solutionbox-body style="font-size: 0.8em;"}
+- To extract more information from our cosmological data, we need to use [higher-order statistics]{.kw}
+:::
+::::
+:::
+
+# A differentiable forward model for Stage IV surveys {data-notes="<p><em>5 s</em></p><p>Here is how I built it.</p>"}
+
+## Building a survey-level differentiable forward model
+
+::: {.notes}
+*About 40 s · 1 click*
+
+Here is the whole forward model. From the **cosmology**, we draw the **initial conditions**. An **N-body solver** evolves them to the final **density field**. We paint the particles onto a stack of **spherical density shells**, the **lightcone**. Then we integrate the shells along the **line of sight** to get **lensing maps**, which we compare **directly with the observations**.
+
+*▸ Click 1/1*
+
+Let's start with the **N-body solver**. We need a gravity solver that is **fast**, **differentiable**, and able to simulate a whole **Stage IV survey volume**.
+:::
+
+:::: {.hl-host .bare style="margin-top: 0.1em;"}
+![](PhD/5_contribution/fli/01_pipeline/pipeline.svg){width="800px" style="display: block;"}
+
+::: {.hlbox .fragment fragment-index=1 style="--x: 22%; --y: 5%; --w: 42%; --h: 42%;"}
+:::
+::::
+
+::: {.fragment fragment-index=1}
+:::: {.solutionbox}
+::: {.solutionbox-body}
+A [fast]{.kw} and [differentiable]{.kw} gravity solver that can simulate [Stage IV survey volumes]{.kw}
+:::
+::::
+:::
+
+## The gravity solver: particle mesh
+
+::: {.notes}
+*About 1 min · 6 clicks*
+
+A good candidate is the **particle mesh**, here with **JaxPM**. We **paint** the particles onto a **mesh** to get the density.
+
+*▸ Click 1/6*
+
+We go to **Fourier space** with an **FFT**, where we solve the **Poisson equation** by dividing by k².
+
+*▸ Click 2/6*
+
+An **inverse FFT** brings the **potential** back to real space.
+
+*▸ Click 3/6*
+
+Its gradient gives the **forces** on the mesh,
+
+*▸ Click 4/6*
+
+and we **interpolate** the forces back to the particles.
+
+*▸ Click 5/6*
+
+A **kick** updates the velocities from the forces, and a **drift** updates the positions from the velocities.
+
+*▸ Click 6/6*
+
+We repeat this until we reach today. This solver is **fast** and **differentiable**, but its accuracy is **limited by the mesh resolution**.
+:::
+
+::: {style="display: flex; align-items: center; gap: 18px; margin-top: -0.2em;"}
+![](assets/Logos/JaxLogo.png){style="height: 40px; margin: 0;"}
+[![](https://img.shields.io/badge/GitHub-JaxPM-blue?logo=github)](https://github.com/DifferentiableUniverseInitiative/JaxPM)
+:::
+
+::: {.r-stack .bare style="margin-top: 0.3em;"}
+![](PhD/5_contribution/fli/03_pm/pm_0.png){.fragment .fade-out fragment-index=1 style="width: 1000px;"}
+
+![](PhD/5_contribution/fli/03_pm/pm_1.png){.fragment .fade-in-then-out fragment-index=1 style="width: 1000px;"}
+
+![](PhD/5_contribution/fli/03_pm/pm_2.png){.fragment .fade-in-then-out fragment-index=2 style="width: 1000px;"}
+
+![](PhD/5_contribution/fli/03_pm/pm_3.png){.fragment .fade-in-then-out fragment-index=3 style="width: 1000px;"}
+
+![](PhD/5_contribution/fli/03_pm/pm_4.png){.fragment .fade-in-then-out fragment-index=4 style="width: 1000px;"}
+
+![](PhD/5_contribution/fli/03_pm/pm_5.png){.fragment fragment-index=5 style="width: 1000px;"}
+
+![](PhD/5_contribution/fli/03_pm/pm_run.gif){.fragment .screen-only fragment-index=6 style="width: 1000px;"}
+
+![](PhD/5_contribution/fli/03_pm/pm_run_last.png){.print-only style="width: 1000px;"}
+:::
+
+Gravity through FFTs on a mesh: fast, differentiable, and [limited by the mesh resolution]{.kw}
+
+## Accuracy of the particle mesh
+
+::: {.notes}
+*About 40 s · 5 clicks*
+
+Here is a **100 Mpc/h box** at **64³**. On the left, its power spectrum compared with the **halofit** prediction. On the right, a slice of its density.
+
+*▸ Click 1/5*
+
+As we increase the **mesh resolution**,
+
+*▸ Click 2/5*
+
+the power spectrum gets **closer and closer** to the prediction,
+
+*▸ Click 3/5*
+
+on **smaller and smaller scales**,
+
+*▸ Click 4/5*
+
+up to **256³**, and the **cosmic web** gets **sharper**.
+
+*▸ Click 5/5*
+
+So the accuracy of a particle mesh is limited by the **resolution of its mesh**. At **survey volume**, the mesh we need **no longer fits on a single GPU**: a **4096³** simulation needs **over three terabytes**, far more than one GPU holds.
+
+Besides fast and differentiable, our solver must be **scalable**.
+:::
+
+::: {.r-stack}
+![](PhD/5_contribution/fli/04_accuracy/pm3d_frag_1.png){.fragment .fade-out fragment-index=1 width="1000px"}
+
+![](PhD/5_contribution/fli/04_accuracy/pm3d_frag_2.png){.fragment .fade-in-then-out fragment-index=1 width="1000px"}
+
+![](PhD/5_contribution/fli/04_accuracy/pm3d_frag_3.png){.fragment .fade-in-then-out fragment-index=2 width="1000px"}
+
+![](PhD/5_contribution/fli/04_accuracy/pm3d_frag_4.png){.fragment .fade-in-then-out fragment-index=3 width="1000px"}
+
+![](PhD/5_contribution/fli/04_accuracy/pm3d_frag_5.png){.fragment .fade-in fragment-index=4 width="1000px"}
+:::
+
+::: {.fragment}
+:::: {.solutionbox}
+::: {.solutionbox-body style="font-size: 0.85em;"}
+- The accuracy of a particle-mesh simulation is limited by the [resolution of its mesh]{.kw}
+- At survey volume, a mesh with that resolution [does not fit on one GPU]{.kw} (For $4096^3$ requires [3.3 TB]{.kw2} of memory).
+- We need a [scalable]{.kw} gravity solver
+:::
+::::
+:::
+
+## Distributing the simulation
+
+::: {.notes}
+*About 40 s*
+
+For that, we developed **jaxDecomp**. We split the simulation box into **pencils**, a **2D decomposition** with one pencil per GPU. jaxDecomp provides **distributed, differentiable 3D FFTs** for the particle mesh. The software paper is **accepted to JOSS**.
+
+With this, the **gravity solver** is in place.
+:::
+
+::: {style="display: flex; align-items: center; gap: 18px; margin-top: -0.2em;"}
+![](assets/Logos/JaxLogo.png){style="height: 40px; margin: 0;"}
+[![](https://img.shields.io/badge/GitHub-jaxDecomp-blue?logo=github)](https://github.com/DifferentiableUniverseInitiative/jaxDecomp)
+[![](https://img.shields.io/static/v1?label=docs&message=https%3A%2F%2Fjaxdecomp.readthedocs.io&color=blue&logo=readthedocs)](https://jaxdecomp.readthedocs.io/)
+:::
+
+:::: {.columns style="display: flex; align-items: center; margin-top: 1em;"}
+::: {.column width="44%"}
+![](PhD/5_contribution/fli/05_distributed/pencils.svg){fig-align="center" width="95%" style="margin: 0;"}
+:::
+
+::: {.column width="56%"}
+:::: {.solutionbox}
+::: {.solutionbox-body}
+- We split the box into [pencils]{.kw}, one per GPU
+- [jaxDecomp]{.kw} implements a [differentiable]{.kw}, [distributed]{.kw} FFT for the particle-mesh solver
+:::
+::::
+:::
+::::
+
+[Kabalan et al. (2026b), jaxDecomp: JAX library for 3D domain decomposition and parallel FFTs, accepted to JOSS]{.selfcredit style="--selfcredit-size: 0.9em;"}
+
+## Building the observable
+
+::: {.notes}
+*About 15 s · 1 click*
+
+Back to the forward model.
+
+*▸ Click 1/1*
+
+Next, we build the **lightcone**. First, what lightcone does **real data** need?
+:::
+
+:::: {.hl-host .bare style="margin-top: 0.1em;"}
+![](PhD/5_contribution/fli/01_pipeline/pipeline.svg){width="800px" style="display: block;"}
+
+::: {.hlbox .fragment .custom .hlbox-move fragment-index=1 style="--x: 22%; --y: 5%; --w: 42%; --h: 42%; --x2: 47%; --y2: 5%; --w2: 47%; --h2: 42%;"}
+:::
+::::
+
+## Requirements of a Stage IV forward model
+
+::: {.notes}
+*About 45 s · 2 clicks*
+
+Here are the **DES Y3 redshift distributions**, with the **comoving distance** on top.
+
+*▸ Click 1/2*
+
+The first three bins reach about **2500 Mpc/h**. With the observer at the centre of a **full-sky** box, the box must be **twice as large**: **5000 Mpc/h**.
+
+*▸ Click 2/2*
+
+Existing differentiable particle-mesh codes run on **a single GPU**, and field-level sampling has been shown up to **128³**. We need a model **far beyond** that.
+
+How much of this volume does **each bin** see?
+:::
+
+::: {.r-stack style="margin-top: 0.1em;"}
+![](PhD/5_contribution/fli/06_observable/depth.svg){width="760px" style="display: block; margin: 0 auto;"}
+
+![](PhD/5_contribution/fli/06_observable/depth_lines.svg){.fragment fragment-index=1 width="760px" style="display: block; margin: 0 auto;"}
+:::
+
+::: {.fragment fragment-index=2}
+:::: {.solutionbox style="margin-top: 0.3em;"}
+::: {.solutionbox-body style="font-size: 0.72em;"}
+- A full-sky box of [5000 Mpc/$h$]{.kw} for the first three DES Y3 bins
+- Existing differentiable particle-mesh codes run on [a single GPU]{.kw}; field-level sampling has been shown up to [$128^3$]{.kw2} voxels
+:::
+::::
+:::
+
+## Tomographic projection to convergence maps
+
+::: {.notes}
+*About 40 s · 4 clicks*
+
+Each tomographic convergence map is the matter density integrated along the **line of sight**, weighted by the **lensing kernel** of the bin.
+
+*▸ Click 1/4*
+
+For the **first bin**, only the matter **in front of its sources** contributes.
+
+*▸ Click 2/4*
+
+The **second bin** sees deeper,
+
+*▸ Click 3/4*
+
+the **third** deeper still,
+
+*▸ Click 4/4*
+
+and the **fourth** sees **most of the lightcone**. In the simulation, we represent this lightcone as a stack of **spherical shells**.
+:::
+
+:::: {.grid .bare style="--cols: 700px 1fr; --gap: 10px; --align: center; margin-top: 0.4em;"}
+::: {.r-stack}
+![](PhD/3_observation/weaklensing/05_tomography/tomo_0.png){.fragment .fade-out fragment-index=1 width="700px"}
+
+![](PhD/3_observation/weaklensing/05_tomography/tomo_1.png){.fragment .fade-in-then-out fragment-index=1 width="700px"}
+
+![](PhD/3_observation/weaklensing/05_tomography/tomo_2.png){.fragment .fade-in-then-out fragment-index=2 width="700px"}
+
+![](PhD/3_observation/weaklensing/05_tomography/tomo_3.png){.fragment .fade-in-then-out fragment-index=3 width="700px"}
+
+![](PhD/3_observation/weaklensing/05_tomography/tomo_4.png){.fragment fragment-index=4 width="700px"}
+:::
+
+::: {.r-stack}
+![](PhD/3_observation/weaklensing/05_tomography/onion_1.png){.fragment .fade-in-then-out fragment-index=1 width="340px"}
+
+![](PhD/3_observation/weaklensing/05_tomography/onion_2.png){.fragment .fade-in-then-out fragment-index=2 width="340px"}
+
+![](PhD/3_observation/weaklensing/05_tomography/onion_3.png){.fragment .fade-in-then-out fragment-index=3 width="340px"}
+
+![](PhD/3_observation/weaklensing/05_tomography/onion_4.png){.fragment fragment-index=4 width="340px"}
+:::
+::::
+
+::: {.eqbox style="--eq-border: #2aa198; width: fit-content; margin: 0.2em auto 0; --eq-size: 1em; --eq-math-margin: 0.2em 0;"}
+$$\kappa_i(\hat{\mathbf n}) = \int_0^{\chi_H} q_i(\chi)\,\delta(\chi\hat{\mathbf n},\chi)\,\mathrm{d}\chi$$
+:::
+
+[Shell rendering inspired by GLASS (Tessore et al. 2023)]{.credit}
+
+## Creating the lightcone
+
+::: {.notes}
+*About 30 s*
+
+To build these shells, we **stop the simulation at a set of redshifts** and paint each snapshot onto a **spherical map**. The **redshift** at which we stop and the **width** of each shell are both choices, and they determine the **accuracy** of the simulation.
+
+The first choice is the **spacing** of the shells.
+:::
+
+::: {style="text-align: center; margin-top: 0.2em;"}
+![](PhD/5_contribution/fli/07_lightcone/lightcone_shells.png){style="height: 530px;"}
+:::
+
+## Creating the lightcone
+
+::: {.notes}
+*About 45 s*
+
+In the paper, I compare the usual **spacing laws**: uniform in **comoving distance**, in **proper time** and in **scale factor**. With all three, the shells hold **fewer and fewer particles** towards the observer. The innermost shell holds about **200 times fewer** particles than the outermost one, by **geometry alone**: the closest shell has the **smallest radius**, so its **shot noise** dominates.
+
+I introduce an **equal-volume** spacing, which gives every shell a **comparable volume**, and therefore a **comparable number of particles**. With equal volume, the innermost shell becomes **wide**.
+:::
+
+::: {style="width: 100%; text-align: center; margin-top: 0.2em;"}
+![](figures/paper/shell_spacing.svg){width="820px"}
+:::
+
+## Drift on the lightcone
+
+::: {.notes}
+*About 1 min · 1 click*
+
+With ten equal-volume shells, the innermost shell reaches **beyond a thousand Mpc/h**. With **one redshift per shell**, every particle in it gets the **same redshift**, on the left.
+
+So we **drift each particle** to the scale factor at which it **crosses the lightcone**, with the drift of our integrator, in the equation. With the drift, the redshift depends on the **distance alone**, in the middle. Thirty shells without the drift only **approach** this, on the right.
+
+*▸ Click 1/1*
+
+On the innermost shell, on large scales, the power spectrum is **more than 10 % too high** without the drift, and **within a few percent** with it.
+
+This completes the **lightcone**.
+:::
+
+::: {.r-stack style="margin-top: 0.2em;"}
+::: {.fragment .fade-out fragment-index=1 style="width: 100%;"}
+:::: {.row .bare style="--gap: 14px; --justify: center; --align: flex-end; margin-top: 0.3em;"}
+::: {style="width: 285px; flex: none; text-align: center;"}
+[10 equal-volume shells, one redshift per shell]{.kw style="display: block; font-size: 0.6em;"}
+
+![](figures/paper/redshift_eqvol10.png){width="285px" style="margin: 0;"}
+:::
+
+::: {style="width: 285px; flex: none; text-align: center;"}
+[10 equal-volume shells, drifted]{.kw style="display: block; font-size: 0.6em;"}
+
+![](figures/paper/redshift_drift.png){width="285px" style="margin: 0;"}
+:::
+
+::: {style="width: 285px; flex: none; text-align: center;"}
+[30 equal-volume shells, one redshift per shell]{.kw style="display: block; font-size: 0.6em;"}
+
+![](figures/paper/redshift_eqvol30.png){width="285px" style="margin: 0;"}
+:::
+
+![](figures/paper/redshift_cbar.svg){style="height: 260px; flex: none; margin: 0 0 6px;"}
+::::
+
+:::: {style="text-align: center; margin-top: 0.3em;"}
+::: {.eqbox style="--eq-border: #25406b; --eq-size: 0.9em; --eq-math-margin: 0.2em 0; margin: 0 auto; width: fit-content;"}
+$$a_{\mathrm{c}} = a\big(\chi = \lVert \mathbf{x} - \mathbf{x}_{\mathrm{obs}} \rVert\big), \qquad \mathbf{x}(a_{\mathrm{c}}) = \mathbf{x}(a_i) + \boldsymbol{\pi}\,\big[D(a_{\mathrm{c}}) - D(a_i)\big]$$
+:::
+
+[$a_i$: scale factor of the shell, $a_{\mathrm{c}}$: scale factor at which the particle crosses the lightcone, $\boldsymbol{\pi} = \mathrm{d}\mathbf{x}/\mathrm{d}D$: BullFrog momentum]{.caption style="--cap-size: 0.6em; margin-top: 0.3em;"}
+::::
+
+:::: {.solutionbox style="margin-top: 0.3em;"}
+::: {.solutionbox-header style="font-size: 0.8em;"}
+Interpolating the particles onto the observer's lightcone
+:::
+
+::: {.solutionbox-body style="font-size: 0.8em;"}
+Each particle is drifted to the scale factor at which it [crosses the lightcone]{.kw}
+:::
+::::
+:::
+
+::: {.fragment fragment-index=1 style="width: 100%; text-align: center;"}
+![](figures/paper/drift_shell_spectrum.svg){width="900px"}
+:::
+:::
+
+## Building the observable {#building-the-observable-lensing}
+
+::: {.notes}
+*About 10 s · 1 click*
+
+Back to the forward model.
+
+*▸ Click 1/1*
+
+The last block integrates the lightcone into **lensing maps**.
+:::
+
+:::: {.hl-host .bare style="margin-top: 0.1em;"}
+![](PhD/5_contribution/fli/01_pipeline/pipeline.svg){width="800px" style="display: block;"}
+
+::: {.hlbox .fragment .custom .hlbox-move fragment-index=1 style="--x: 47%; --y: 5%; --w: 47%; --h: 42%; --x2: 21%; --y2: 59%; --w2: 28%; --h2: 40%;"}
+:::
+::::
+
+## From shells to convergence: the Born approximation
+
+::: {.notes}
+*About 1 min · 3 clicks*
+
+We use the **Born approximation**: we integrate the density shells along **straight lines of sight**, each shell weighted by its **lensing weight**.
+
+*▸ Click 1/3*
+
+Then we integrate over the **redshift distribution n(z)** of each bin to get the **tomographic convergence maps**.
+
+*▸ Click 2/3*
+
+Post-Born ray tracing would add the **deflection angle**, but its correction to the convergence power spectrum is **below the arcminute scale**, below the resolution of our gravity solver, so Born is enough here.
+
+*▸ Click 3/3*
+
+Finally, to go from convergence to **shear**, we use the **spherical Kaiser–Squires** relation, a simple **reweighting in harmonic space**.
+
+This completes the forward model, from the **initial conditions** to the **shear maps**.
+:::
+
+:::: {}
+::: {.grid .bare style="--cols: 400px 1fr; --gap: 16px; margin-top: 0.3em;"}
+::: {style="text-align: center;"}
+[Born approximation: straight lines of sight]{.kw style="display: block; font-size: 0.72em; margin-bottom: 0.4em;"}
+
+::: {.eqbox style="--eq-border: #25406b; --eq-size: 0.72em; --eq-math-margin: 0.3em 0; margin: 0 auto; width: fit-content;"}
+$$\kappa(\hat{\mathbf n};\chi_s) = \frac{3}{2}\,\Omega_m\Big(\frac{H_0}{c}\Big)^2 \sum_j W_j(\chi_s)\,\delta_j(\hat{\mathbf n})$$
+
+$$W_j(\chi_s) = \int_{\mathrm{shell}\ j} \mathrm{d}\chi\;\chi\,(1+z)\Big(1-\frac{\chi}{\chi_s}\Big)$$
+:::
+:::
+
+![](PhD/5_contribution/fli/08_born/born_weights.svg){width="560px"}
+:::
+::::
+
+:::: {.fragment fragment-index=1}
+::: {.grid .bare style="--cols: 300px 1fr; --gap: 16px; margin-top: 0.4em;"}
+::: {.eqbox style="--eq-border: #25406b; --eq-size: 0.72em; --eq-math-margin: 0.3em 0; margin: 0 auto; width: fit-content;"}
+$$\kappa_i(\hat{\mathbf n}) = \int \mathrm{d}z\; n_i(z)\,\kappa\big(\hat{\mathbf n};\chi_s(z)\big)$$
+:::
+
+![](PhD/5_contribution/fli/08_born/born_kappa.png){width="745px"}
+:::
+::::
+
+::: {.r-stack}
+:::: {.fragment .fade-in-then-out fragment-index=2 style="width: 100%;"}
+::: {.solutionbox style="margin-top: 0.3em;"}
+::: {.solutionbox-body style="font-size: 0.72em;"}
+The Born approximation computes the convergence along [undeflected light rays]{.kw}
+
+Post-Born ray tracing computes deflection angle, but its correction to the convergence power spectrum is below the [arcminute]{.kw} scale.
+:::
+:::
+::::
+
+:::: {.fragment fragment-index=3 style="width: 100%; text-align: center;"}
+[Shear on the curved sky: Kaiser–Squires]{.kw style="display: block; font-size: 0.72em; margin: 0.3em 0;"}
+
+::: {.eqbox style="--eq-border: #2aa198; --eq-size: 0.72em; --eq-math-margin: 0.2em 0; margin: 0 auto; width: fit-content;"}
+$$\gamma^E_{\ell m} = -\sqrt{\frac{(\ell+2)(\ell-1)}{\ell(\ell+1)}}\;\kappa_{\ell m}, \qquad \gamma^B_{\ell m} = 0, \qquad \gamma_1 + i\gamma_2 = \sum_{\ell m} \gamma^E_{\ell m}\;{}_2Y_{\ell m}$$
+:::
+::::
+:::
+
+# Gradients, performance and calibration {data-notes="<p><em>5 s</em></p><p>To make this model usable for <strong>high-dimensional sampling</strong>, we worked on its <strong>gradients</strong> and its <strong>performance</strong>.</p>"}
+
+## Gradients through the distributed lightcone
+
+::: {.notes}
+*About 1 min · 3 clicks*
+
+To sample the initial conditions, we need the **gradient** through the whole simulation. There are two ways to get it. With the **reverse adjoint**, on the left, we run the simulation forward, then **backwards** to compute the gradient. This needs a **reversible** integrator, which ours is. The memory stays **constant**, but the gradient is **slow**. With the **checkpointed adjoint**, we **save a few states** in the forward pass and **recompute** from them.
+
+*▸ Click 1/3*
+
+In the middle, for a given integrator, both adjoints agree **equally well** with finite differences, whatever the number of checkpoints. More checkpoints cost more **memory**, the bars.
+
+*▸ Click 2/3*
+
+On the right, more checkpoints also make the gradient **faster**. With the most checkpoints, it stays **under 20 seconds** up to 256 GPUs, **less than half** the time of the reverse adjoint.
+
+*▸ Click 3/3*
+
+Spread over many GPUs, the checkpoints fit in memory, so we use the **checkpointed adjoint**. The two adjoints agree with each other to **10⁻¹¹**.
+
+Next, how the full model **scales** on a supercomputer.
+:::
+
+::: {.row .bare style="--gap: 16px; --justify: center; --align: center; margin-top: 0.3em;"}
+![](PhD/7_backup/5_numerical/01_adjoints/adjoints.svg){height="390px"}
+
+![](PhD/7_backup/5_numerical/01_adjoints/adjoint_memory.svg){.fragment fragment-index=1 height="360px"}
+
+![](figures/paper/scaling_gradient_weak_time.svg){.fragment fragment-index=2 height="410px"}
+:::
+
+::: {.fragment}
+:::: {.solutionbox style="margin-top: 0.3em;"}
+::: {.solutionbox-body style="font-size: 0.75em;"}
+- [Reverse adjoint]{.kw}: memory constant in the number of steps, about three times the force evaluations of the forward pass
+- [Checkpointed adjoint]{.kw}: trades memory for time, affordable once the checkpoints are split across the GPUs
+- Both are validated against central finite differences, and agree with each other to about [$10^{-11}$]{.kw2} relative
+:::
+::::
+:::
+
+## Scaling on supercomputers
+
+::: {.notes}
+*About 50 s · 1 click*
+
+Here are scaling tests on **Jean Zay H100s**. In **strong scaling**, we increase the number of GPUs at a **fixed global simulation size**, and the time and the memory per GPU decrease. In **weak scaling**, we increase the number of GPUs at a **fixed size per GPU**, and the **memory per GPU stays flat**. The bottom row shows the same for the **gradient**.
+
+So the more GPUs we have, the **higher the resolution** we can reach. These timings include the **full model**: the N-body solver, the **distributed spherical painting** of the lightcone and the **lensing**.
+
+*▸ Click 1/1*
+
+A **4096³** lightcone takes **under 80 seconds on 512 GPUs**. For comparison, one **CosmoGridV1** simulation, with about a **hundred times fewer particles**, costs about **37 node hours**. The gradient needs about **40 GB per GPU** for about **a billion** parameters.
+:::
+
+::: {.absolute .bare top=-12 right=0 style="display: flex; align-items: center; gap: 10px;"}
+![](PhD/5_contribution/compsep/12_selection/jean_zay_logo.png){height="58px"}
+
+[Jean Zay, IDRIS<br/>NVIDIA H100 GPUs]{style="font-size: 0.55em; line-height: 1.25; color: #2E2E2E;"}
+:::
+
+::: {.bare style="text-align: center; margin-top: 0.15em;"}
+[Performance of the forward model]{.kw style="display: block; font-size: 0.75em; text-align: left;"}
+
+![](PhD/7_backup/5_numerical/04_scaling/scaling_forward.svg){width="880px"}
+:::
+
+::: {.bare style="text-align: center; margin-top: 0.15em;"}
+[Performance of the gradient]{.kw style="display: block; font-size: 0.75em; text-align: left;"}
+
+![](PhD/7_backup/5_numerical/04_scaling/scaling_gradient.svg){width="880px"}
+:::
+
+[In [strong scaling]{.kw} the number of GPUs increases at a fixed simulation size, and in [weak scaling]{.kw} at a fixed problem size per GPU.]{style="display: block; font-size: 0.72em; margin-top: 0.3em;"}
+
+::: {.fragment}
+:::: {.solutionbox style="margin-top: 0.2em;"}
+::: {.solutionbox-body style="font-size: 0.72em;"}
+- A $4096^3$ lightcone in [78.6 s on 512 GPUs]{.kw}; CosmoGridV1: about [37 node hours]{.kw2} per simulation of $832^3$ particles
+- Gradient: [37.5 GiB per GPU]{.kw} for $\sim 10^9$ parameters
+:::
+::::
+:::
+
+## Calibrating the lightcone model
+
+::: {.notes}
+*About 40 s*
+
+So, to calibrate the lightcone model, we need to test the **integrator** and its **step size**, the **mesh resolution**, the **painting**, the **number and spacing** of the shells, the **interpolation onto the lightcone**, the **adjoint** and the **performance**. I mentioned some of them today: the **spacing**, the **drift** and the **adjoints**.
+
+It is impossible to detail everything in a 20-minute talk. However, **all my experiments** are available in the **documentation**, and you can explore them interactively in the **Results Explorer**.
+
+Let me finish this part with the most important test.
+:::
+
+:::: {.solutionbox style="position: relative; width: 82%; margin: 3.6em auto 0;"}
+::: {.bare style="position: absolute; top: 0.6em; right: 0.8em;"}
+[![](https://img.shields.io/static/v1?label=docs&message=https%3A%2F%2Fjax-fli.readthedocs.io&color=blue&logo=readthedocs)](https://jax-fli.readthedocs.io/)
+:::
+
+::: {.solutionbox-body style="font-size: 1.05em; line-height: 1.9; padding-top: 0.4em;"}
+- The [integrator]{.kw} and [step size]{.kw}
+- The [mesh resolution]{.kw}
+- The [mass assignment]{.kw} and the spherical [painting]{.kw}
+- The [number]{.kw} and [spacing]{.kw} of the density shells
+- The [interpolation]{.kw} of the particles onto the [lightcone]{.kw}
+- The [gradient]{.kw} ([adjoint]{.kw}) of the particle-mesh ODE
+- The [performance]{.kw} of the forward model and its gradient
+:::
+::::
+
+::: {style="display: flex; justify-content: center; gap: 14px; margin-top: 1.2em;"}
+[![](https://img.shields.io/badge/HuggingFace-Results_Explorer-yellow?logo=huggingface)](https://askabalan-jax-fli-results.hf.space/)
+[![](https://img.shields.io/badge/HuggingFace-jax--fli--experiments-yellow?logo=huggingface)](https://huggingface.co/datasets/ASKabalan/jax-fli-experiments)
+:::
+
+[Kabalan et al. (2026c), arXiv:2612.00177]{.selfcredit}
+
+## Valid scales for real survey analysis
+
+::: {.notes}
+*About 1 min 10 s · 6 clicks*
+
+The question behind this work: **down to which scales** can a fast differentiable solver go for a **real survey analysis**? Here is the **5000 Mpc/h box** for the **second and third DES Y3 bins**, compared with **CosmoGridV1**. At **512³**, the **shot noise** of the near shells dominates.
+
+*▸ Click 1/6*
+
+As we increase the resolution,
+
+*▸ Click 2/6*
+
+the **shot noise** decreases,
+
+*▸ Click 3/6*
+
+and we get **closer and closer** to CosmoGrid,
+
+*▸ Click 4/6*
+
+on **smaller and smaller scales**,
+
+*▸ Click 5/6*
+
+up to **4096³**, about **70 billion** particles.
+
+*▸ Click 6/6*
+
+At **4096³**, the convergence agrees with CosmoGridV1 within about **8 %**, up to **ℓ of a few hundred**. So with enough compute, we reach scales that make field-level inference on **real survey data** possible.
+:::
+
+::: {.r-stack .bare style="margin-top: -0.2em;"}
+![](PhD/5_contribution/fli/09_cosmogrid/ladder_512.svg){.fragment .fade-out fragment-index=1 width="860px"}
+
+![](PhD/5_contribution/fli/09_cosmogrid/ladder_1024.svg){.fragment .fade-in-then-out fragment-index=1 width="860px"}
+
+![](PhD/5_contribution/fli/09_cosmogrid/ladder_2048.svg){.fragment .fade-in-then-out fragment-index=2 width="860px"}
+
+![](PhD/5_contribution/fli/09_cosmogrid/ladder_2560.svg){.fragment .fade-in-then-out fragment-index=3 width="860px"}
+
+![](PhD/5_contribution/fli/09_cosmogrid/ladder_3072.svg){.fragment .fade-in-then-out fragment-index=4 width="860px"}
+
+![](PhD/5_contribution/fli/09_cosmogrid/ladder_4096.svg){.fragment fragment-index=5 width="860px"}
+:::
+
+::: {.fragment fragment-index=6}
+:::: {.solutionbox style="margin-top: 0.1em;"}
+::: {.solutionbox-body style="font-size: 0.78em;"}
+At $4096^3$, the convergence agrees with [CosmoGridV1]{.kw} to [8 %]{.kw2} up to $\ell \approx 225$ (bin 2) and $\ell \approx 300$ (bin 3)
+:::
+::::
+:::
+
+[Kabalan et al. (2026c), arXiv:2612.00177]{.selfcredit style="margin-top: -0.2em;"}
+
+# Using the forward model for field-level inference {.stack-top}
+
+::: {.notes}
+*About 10 s · 1 click*
+
+Now we use this forward model for **field-level inference**.
+
+*▸ Click 1/1*
+
+The convergence maps feed the **likelihood** directly.
+:::
+
+:::: {.hl-host .bare style="margin-top: 0.1em;"}
+![](PhD/5_contribution/fli/01_pipeline/pipeline.svg){width="800px" style="display: block;"}
+
+::: {.hlbox .fragment .custom .hlbox-move fragment-index=1 style="--x: 21%; --y: 59%; --w: 28%; --h: 40%; --x2: 20.5%; --y2: 55%; --w2: 66%; --h2: 44.5%;"}
+:::
+::::
+
+## Field-level likelihood
+
+::: {.notes}
+*About 45 s · 1 click*
+
+The field-level likelihood is the one from the **explicit inference** part: a **Gaussian on the convergence pixels**. It compares the **predicted map** of each bin, from the differentiable simulator, with the **observed map**.
+
+*▸ Click 1/1*
+
+The noise per pixel is the **shape noise** σ_e divided by the square root of the **number of galaxies in the pixel**. For **DES Y3**, that is about **one and a half galaxies per arcmin²** in each bin. For comparison, I add a **Euclid-like** setup, with **five times more** galaxies and a **lower shape noise**, so about **a third** of the noise per pixel.
+
+With this likelihood, we can reconstruct the **initial conditions**.
+:::
+
+::: {style="text-align: center; margin-top: 1.2em;"}
+[Gaussian likelihood on the convergence pixels]{.kw style="display: block; margin-bottom: 0.3em;"}
+
+:::: {.eqbox style="--eq-border: #3b6fb6; --eq-size: 1.5em; --eq-math-margin: 0.25em 0; --eq-pad: 0.1em 1.3em; width: fit-content; margin: 0 auto;"}
+$$-\ln\mathcal{L}(\boldsymbol\theta,\mathbf{s}) = \sum_i \frac{\lVert \color{#c2560a}{\hat{\mathbf{d}}_i} - \mathbf{d}_i \rVert_2^2}{2\,\color{#3b6fb6}{\sigma_i^2}}$$
+::::
+
+[$\color{#c2560a}{\hat{\mathbf{d}}_i} = \kappa_i(\mathbf{s},\boldsymbol\theta)$ the predicted and $\mathbf{d}_i$ the observed convergence map of bin $i$]{.caption style="--cap-size: 0.7em; margin-top: 0.4em;"}
+:::
+
+::::: {.row .bare .fragment fragment-index=1 style="--gap: 40px; --align: center; --justify: center; margin-top: 2.4em;"}
+:::: {style="flex: none; text-align: center;"}
+[Noise per pixel]{.kw style="display: block; margin-bottom: 0.3em;"}
+
+::: {.eqbox style="--eq-border: #3b6fb6; --eq-size: 1.45em; --eq-math-margin: 0.2em 0; --eq-pad: 0.1em 1.1em; width: fit-content; margin: 0 auto;"}
+$$\color{#3b6fb6}{\sigma_i} = \frac{\sigma_e}{\sqrt{n_{\mathrm{gal},i}\;\Omega_\mathrm{pix}}}$$
+:::
+::::
+
+:::: {style="flex: none; width: 690px; text-align: center;"}
+::: {.table-full style="font-size: 1.15em;"}
+| DES Y3 | bin 1 | [bin 2]{.kw} | [bin 3]{.kw} | bin 4 | [Euclid-like]{.kw2 style="white-space: nowrap;"} |
+|:--|:-:|:-:|:-:|:-:|:-:|
+| [$n_\mathrm{gal}$ [arcmin$^{-2}$]]{style="white-space: nowrap;"} | 1.476 | 1.479 | 1.484 | 1.461 | 7.5 |
+| $\sigma_e$ | 0.26 | 0.26 | 0.26 | 0.26 | 0.21 |
+:::
+
+[$\sigma_e$ shape noise per component, $n_{\mathrm{gal},i}$ galaxies per arcmin² in bin $i$,<br/>$\Omega_\mathrm{pix}$ pixel area in arcmin$^2$]{.caption style="--cap-size: 0.7em; margin-top: 0.5em;"}
+
+[Euclid-like: 30 arcmin$^{-2}$ in total and ellipticity dispersion 0.30 (Euclid preparation VII),<br/>a shape noise per pixel 0.36 times that of DES Y3]{.caption style="--cap-size: 0.6em; margin-top: 0.3em;"}
+::::
+:::::
+
+## Reconstructing the initial conditions
+
+::: {.notes}
+*About 50 s · 1 click*
+
+Here is a first reconstruction, at **fixed cosmology**, with **DES Y3 noise**, on a **1200³ mesh** with **2LPT**. In the left column, the truth: the projected **initial conditions** and two **tomographic convergence maps**. On the right, we start from **pure noise**.
+
+*▸ Click 1/1*
+
+We optimise the initial conditions with their **gradient**, towards the **maximum a posteriori**. The structures form, and at the end the reconstruction recovers the **main voids and peaks** of the truth, with a correlation of about **0.6**.
+
+How much does the **noise level** matter?
+:::
+
+::: {.absolute top=-16 right=0 style="font-size: 0.55em; text-align: right; line-height: 1.3;"}
+[Preliminary]{.kw}<br/>DES Y3 noise, $1200^3$ mesh, 2LPT<br/>$N_\mathrm{side} = 1024$, painted at $512$, $\ell \le 700$
+:::
+
+::: {.r-stack .bare style="margin-top: 0.1em;"}
+![](PhD/5_contribution/fli/10_map/map_first.png){width="1000px"}
+
+::: {.fragment fragment-index=1}
+<video src="PhD/5_contribution/fli/10_map/map_run.mp4" class="screen-only" muted playsinline preload="auto" style="width: 1000px;"></video>
+
+![](PhD/5_contribution/fli/10_map/map_last.png){.print-only width="1000px"}
+:::
+:::
+
+## Reconstruction: DES Y3 against Euclid-like noise
+
+::: {.notes}
+*About 45 s · 1 click*
+
+To answer this, here is a **smaller run**, **416³ on one A100**: the same simulation with two noise levels, **DES Y3** in blue and **Euclid-like** in red. The curves show the **correlation with the truth** at each multipole, for the convergence on the left and the initial conditions on the right.
+
+In the convergence panels, the reconstruction follows the **Wiener filter**, the dotted lines. On small scales, the **noise dominates**.
+
+*▸ Click 1/1*
+
+From DES Y3 to Euclid-like noise, the correlation up to ℓ of about 160 rises from about **0.7 to 0.9** for the convergence, and from about **0.65 to 0.8** for the initial conditions. With more galaxies per arcmin², the Euclid-like survey improves the reconstruction **on every scale**.
+:::
+
+::: {.absolute top=-16 right=0 style="font-size: 0.55em; text-align: right; line-height: 1.3;"}
+$416^3$ mesh, one A100<br/>$N_\mathrm{side} = 256$, $\ell_\mathrm{cut} = 188$<br/>DES Y3 $n(z)$, Euclid-like noise
+:::
+
+![](PhD/7_backup/4_fieldlevel/16_map_euclid/map_des_euclid_coherence.svg){fig-align="center" height="440px"}
+
+::: {.fragment}
+:::: {.solutionbox style="margin-top: 0.2em;"}
+::: {.solutionbox-body style="font-size: 0.78em;"}
+- Over $\ell \le 164$, the cross-correlation with the truth rises from [0.72 to 0.92]{.kw2} for the convergence and from [0.64 to 0.81]{.kw2} for the initial conditions
+- The higher galaxy density of the Euclid-like survey improves the reconstruction on [every scale]{.kw}
+:::
+::::
+:::
+
+## Conclusion and perspectives {.frosted background-image="figures/euclid_spacecraft_abell2390.png" background-size="cover" background-position="right bottom" background-opacity="0.4" hide-chrome="true"}
+
+::: {.notes}
+*About 50 s · 1 click*
+
+To conclude, I presented the **first fully differentiable forward model** for **Stage IV weak lensing surveys**, with a **massively distributed** N-body solver, lightcone and lensing model. It brings us **one step closer** to field-level inference on **real survey data**.
+
+*▸ Click 1/1*
+
+In the future, I want to **jointly infer cosmology and initial conditions** from real data. I want a **better gravity solver**, with **learned force corrections** or a differentiable **moving mesh** that adapts to the density. I want to model **intrinsic alignments** and **photo-z errors** as latent variables, and to use the **Euclid redshift distributions** and binning.
+:::
+
+:::: {.solutionbox}
+::: {.solutionbox-body style="font-size: 0.9em;"}
+- The first [fully differentiable]{.kw} forward model for [Stage IV weak-lensing surveys]{.kw2}
+- A [massively distributed]{.kw} $N$-body solver, lightcone and lensing model
+- One step closer to [field-level inference]{.kw} on [real survey data]{.kw}
+:::
+::::
+
+[Kabalan et al. (2026b), jaxDecomp, accepted to JOSS · Kabalan et al. (2026c), arXiv:2612.00177]{.selfcredit}
+
+::::: {.fragment .frosted-panel style="margin-top: 0.6em; --panel-pad: 14px 22px;"}
+:::: {.columns style="display: flex; align-items: center;"}
+::: {.column style="width: 50%; font-size: 0.9em;"}
+[Perspectives]{.kw2 style="font-weight: 700;"}
+
+- [Jointly infer]{.kw} cosmology and initial conditions from [real survey data]{.kw}
+- A better gravity solver: [learned force corrections]{.kw} or a differentiable [moving mesh]{.kw}
+- [Intrinsic alignments]{.kw} and [photo-z errors]{.kw} as latent variables
+- [Euclid redshift distributions]{.kw} and tomographic binning
+:::
+
+::: {.column style="width: 50%;"}
+:::: {.figcadre}
+::: {.figcadre-header}
+Moving-mesh particle mesh
+:::
+
+::: {.figcadre-body style="text-align: center;"}
+<video src="PhD/5_contribution/fli/11_conclusion/moving_mesh.mp4" class="screen-only" loop muted playsinline preload="auto" style="width: 100%; margin: 0;"></video>
+
+![](PhD/5_contribution/fli/11_conclusion/moving_mesh_last.png){.print-only width="100%"}
+
+[Moving mesh: B. Horowitz (2026), arXiv:2607.10983]{.credit}
+:::
+::::
+:::
+::::
+:::::
+
+::: {.absolute bottom="0" left="0" style="font-size: 0.42em; font-weight: 600; color: #767676; text-align: left; text-shadow: 0 0 3px #faf7f0, 0 0 3px #faf7f0;"}
+Euclid: ESA/C. Carreau · Abell 2390: ESA/Euclid/Euclid Consortium/NASA, image processing by J.-C. Cuillandre (CEA Paris-Saclay), G. Anselmi, CC BY-SA 3.0 IGO
+:::
+
+## {#thank-you background-image="figures/euclid_spacecraft_abell2390.png" background-size="cover" background-position="right bottom" background-opacity="0.4" hide-chrome="true"}
+
+::: {.notes}
+*5 s*
+
+**Thank you.** The paper, the code, the documentation and the Results Explorer are all linked here. I am happy to take **questions**.
+:::
+
+::: {style="background: rgba(250, 247, 240, 0.86); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 22px; padding: 30px 36px 34px; margin: 140px auto 0; width: 820px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35); text-align: center;"}
+[Thank you]{style="display: block; font-size: 2.2em; font-weight: 700; color: #2E2E2E;"}
+
+::: {style="display: flex; justify-content: center; align-items: center; gap: 60px; margin-top: 1em;"}
+![](assets/Logos/APC.png){style="height: 100px; margin: 0; border-radius: 6px;"}
+![](assets/Logos/AstroDeep-2.png){style="height: 76px; margin: 0;"}
+![](assets/Logos/cosmostat.png){style="height: 54px; margin: 0;"}
+:::
+
+::: {style="display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 1em;"}
+[![](https://img.shields.io/badge/arXiv-2612.00177-b31b1b?logo=arxiv)](https://arxiv.org/abs/2612.00177)
+[![](https://img.shields.io/badge/GitHub-jax--fli-blue?logo=github)](https://github.com/DifferentiableUniverseInitiative/jax-fli)
+[![](https://img.shields.io/static/v1?label=docs&message=https%3A%2F%2Fjax-fli.readthedocs.io&color=blue&logo=readthedocs)](https://jax-fli.readthedocs.io/)
+[![](https://img.shields.io/badge/HuggingFace-Results_Explorer-yellow?logo=huggingface)](https://askabalan-jax-fli-results.hf.space/)
+:::
+:::
+
+::: {.absolute bottom="0" left="0" style="font-size: 0.42em; font-weight: 600; color: #767676; text-align: left; text-shadow: 0 0 3px #faf7f0, 0 0 3px #faf7f0;"}
+Euclid: ESA/C. Carreau · Abell 2390: ESA/Euclid/Euclid Consortium/NASA, image processing by J.-C. Cuillandre (CEA Paris-Saclay), G. Anselmi, CC BY-SA 3.0 IGO
+:::
+
+
+# Backup {visibility="uncounted" background-image="PhD/7_backup/backpack_dump.svg" background-size="auto 86%" background-position="76% center" background-color="#faf7f0"}
+
+# Backup: Weak lensing {visibility="uncounted"}
+
+## A survey mask leaks {visibility="uncounted"}
+
+![](PhD/7_backup/3_weaklensing/03_masked_shear/masked_shear_masks.svg){fig-align="center" width="900px"}
+
+![](PhD/7_backup/3_weaklensing/03_masked_shear/masked_shear_residual_maps.svg){fig-align="center" width="760px"}
+
+
+## Scale cuts and baryons {visibility="uncounted"}
+
+::: {.grid .bare style="--cols: 230px 62px 180px 62px 180px 62px 230px; --gap: 0; --align: center; margin-top: 0.3em;"}
+![](PhD/7_backup/4_fieldlevel/13_scalecut/scalecut_map.png){width="230px"}
+
+::: {style="text-align: center;"}
+[map2alm]{.kw style="display: block; font-size: 0.75em;"}
+
+![](PhD/7_backup/2_cmb/01_sht/sht_arrow.svg){width="64px" style="display: block; margin: 0 auto;"}
+:::
+
+![](PhD/7_backup/4_fieldlevel/13_scalecut/scalecut_alm.png){width="180px"}
+
+::: {style="text-align: center;"}
+[× $T_\ell$]{.kw style="display: block; font-size: 0.75em;"}
+
+![](PhD/7_backup/2_cmb/01_sht/sht_arrow.svg){width="64px" style="display: block; margin: 0 auto;"}
+:::
+
+![](PhD/7_backup/4_fieldlevel/13_scalecut/scalecut_alm_cut.png){width="180px"}
+
+::: {style="text-align: center;"}
+[alm2map]{.kw style="display: block; font-size: 0.75em;"}
+
+![](PhD/7_backup/2_cmb/01_sht/sht_arrow.svg){width="64px" style="display: block; margin: 0 auto;"}
+:::
+
+![](PhD/7_backup/4_fieldlevel/13_scalecut/scalecut_map_cut.png){width="230px"}
+:::
+
+::: {.grid .bare style="--cols: 430px 1fr; --gap: 20px; --align: center; margin-top: 0.4em;"}
+::: {.eqbox style="--eq-border: #25406b; --eq-size: 0.68em; --eq-math-margin: 0.3em 0; margin: 0 auto; width: fit-content;"}
+$$T_\ell = \begin{cases} 1, & \ell \le \ell_\mathrm{cut} - \ell_\mathrm{width} \\ \tfrac12\left(1 + \cos \pi x\right), & \ell_\mathrm{cut} - \ell_\mathrm{width} < \ell < \ell_\mathrm{cut} \\ 0, & \ell \ge \ell_\mathrm{cut} \end{cases}$$
+
+$$x = \frac{\ell - (\ell_\mathrm{cut} - \ell_\mathrm{width})}{\ell_\mathrm{width}}$$
+:::
+
+![](PhD/7_backup/4_fieldlevel/13_scalecut/scalecut_spectra.svg){width="560px"}
+:::
+
+[Tersenov, Guerrini, Starck & Kilbinger (2026), arXiv:2609.09131]{.credit style="margin-top: 0.6em;"}
+
+
+## Intrinsic alignment in the forward model {visibility="uncounted"}
+
+![](PhD/7_backup/4_fieldlevel/20_intrinsic_alignment/ia_nla.png){fig-align="center" width="1050px" style="margin-top: 0; max-width: none; max-height: none;"}
+
+[Tsaprazi et al. (2022), arXiv:2112.04484]{.credit style="margin-top: 0.3em;"}
+
+
+## Photometric redshift uncertainty: hyperrank {visibility="uncounted"}
+
+![](PhD/7_backup/4_fieldlevel/19_hyperrank/hyperrank_nz.svg){fig-align="center" height="570px" style="margin-top: 0;"}
+
+[Jeffrey et al. (2024), arXiv:2403.02314; Cordero et al. (2022)]{.credit style="margin-top: 0.3em;"}
+
+
+# Backup: Simulation {visibility="uncounted"}
+
+## The ghost zone {visibility="uncounted"}
+
+![](PhD/7_backup/4_fieldlevel/12_ghost_zone/ghost_zone.svg){fig-align="center" width="1000px"}
+
+
+## Painting on spherical shells {visibility="uncounted" transition="slide-in none-out"}
+
+:::: {.row .bare style="--gap: 1.2em; --justify: center; --align: center; margin-top: 110px;"}
+::: {.cell style="width: 380px;"}
+![](PhD/7_backup/4_fieldlevel/08_painting/particles_box.png)
+
+[evolved particles]{.caption style="--cap-size: 0.7em;"}
+:::
+
+[⟶]{style="font-size: 3.4em; color: #6E6E6E;"}
+
+::: {.cell style="width: 480px;"}
+![](PhD/7_backup/4_fieldlevel/08_painting/density_shell.png)
+
+[one HEALPix shell]{.caption style="--cap-size: 0.7em;"}
+:::
+::::
+
+## Painting on spherical shells {visibility="uncounted" transition="none-in slide-out"}
+
+[![](https://img.shields.io/badge/GitHub-jax--healpy-blue?logo=github)](https://github.com/CMBSciPol/jax-healpy)
+
+:::: {.columns}
+::: {.column style="width: 50%; text-align: center;"}
+#### [Bilinear interpolation]{.kw2} {style="margin: 0.2em 0;"}
+
+<video src="PhD/7_backup/4_fieldlevel/08_painting/bilinear.mp4" class="screen-only" data-autoplay loop muted playsinline preload="auto" style="width: 82%;"></video>
+
+![](PhD/7_backup/4_fieldlevel/08_painting/bilinear_last.png){.print-only width="82%"}
+
+:::: {.solutionbox style="text-align: left;"}
+::: {.solutionbox-body style="font-size: 0.72em;"}
+Four pixels, weighted by the position between their centres: `get_interp_weights`, implemented in [jax-healpy]{.kw}
+:::
+::::
+:::
+
+::: {.column style="width: 50%; text-align: center;"}
+#### [Radial basis function interpolation]{.kw} {style="margin: 0.2em 0;"}
+
+<video src="PhD/7_backup/4_fieldlevel/08_painting/rbf_kernel.mp4" class="screen-only" data-autoplay loop muted playsinline preload="auto" style="width: 82%;"></video>
+
+![](PhD/7_backup/4_fieldlevel/08_painting/rbf_kernel_last.png){.print-only width="82%"}
+
+:::: {.solutionbox style="text-align: left;"}
+::: {.solutionbox-body style="font-size: 0.72em;"}
+The pixel and its eight neighbours (`get_all_neighbours`, implemented in [jax-healpy]{.kw}), weighted by a Gaussian kernel of adjustable width
+:::
+::::
+:::
+::::
+
+## Painting: RBF against nearest grid point {visibility="uncounted"}
+
+![](PhD/7_backup/4_fieldlevel/09_painting_zoom/painting_cl_zoom.svg){fig-align="center" height="560px" style="margin-top: 0.4em;"}
+
+
+## Impact of the drift on the first shell {visibility="uncounted"}
+
+![](PhD/7_backup/4_fieldlevel/07_drift_census/drift_census_shell1.svg){fig-align="center" width="900px" style="margin-top: 0.3em;"}
+
+:::: {.solutionbox style="margin-top: 0.3em;"}
+::: {.solutionbox-body style="font-size: 0.85em;"}
+Removes the [single-redshift bias]{.kw} of wide shells: [17 %]{.kw2} on the first equal-volume shell
+:::
+::::
+
+
+## Mesh plateau: density shells {visibility="uncounted"}
+
+![](PhD/7_backup/4_fieldlevel/11_mesh_plateau/mesh_plateau_density.svg){fig-align="center" width="1000px" style="margin-top: 0.6em;"}
+
+## Mesh plateau: convergence {visibility="uncounted"}
+
+![](PhD/7_backup/4_fieldlevel/11_mesh_plateau/mesh_plateau_kappa.svg){fig-align="center" width="1000px" style="margin-top: 0.6em;"}
+
+
+## Starlet $\ell_1$ norm against CosmoGrid {visibility="uncounted"}
+
+![](PhD/7_backup/4_fieldlevel/14_starlet/starlet_l1.svg){fig-align="center" width="1000px" style="margin-top: 0.4em;"}
+
+
+## Lightcone from a replicated box {visibility="uncounted"}
+
+![](PhD/7_backup/5_numerical/06_box_replication/box_replication.svg){fig-align="center" height="560px" style="margin-top: 0;"}
+
+[Sgier et al. (2021), arXiv:2007.05735]{.credit style="margin-top: 0.3em;"}
+
+# Backup: Field level {visibility="uncounted"}
+
+## MAP: DES Y3 against Euclid, starlet $\ell_1$ norm {visibility="uncounted"}
+
+![](PhD/7_backup/4_fieldlevel/16_map_euclid/map_des_euclid_starlet.svg){fig-align="center" width="1000px"}
+
+
+## Sampling the field-level posterior {visibility="uncounted"}
+
+::: {.absolute top=-16 right=0 style="font-size: 0.55em; text-align: right; line-height: 1.3;"}
+[Preliminary]{.kw}<br/>not in the paper
+:::
+
+
+::: {.grid .flat .bare style="--cols: 60px repeat(4, 1fr); --gap: 8px; --row-gap: 10px; --align: center; margin-top: 0.6em; text-align: center;"}
+[]{}
+
+[truth]{.kw style="font-size: 0.6em;"}
+
+[posterior draws]{.kw style="font-size: 0.6em;"}
+
+[standard deviation]{.kw style="font-size: 0.6em;"}
+
+[truth − draw]{.kw style="font-size: 0.6em;"}
+
+[bin 2]{.kw style="font-size: 0.6em; color: #C2560A; text-align: right;"}
+
+![](PhD/7_backup/4_fieldlevel/18_sampling/kappa_truth_bin2.png){style="width: 100%; margin: 0;"}
+
+::: {}
+<video src="PhD/7_backup/4_fieldlevel/18_sampling/kappa_samples_bin2.mp4" class="screen-only" data-autoplay loop muted playsinline preload="auto" style="display: block; width: 100%; margin: 0;"></video>
+
+![](PhD/7_backup/4_fieldlevel/18_sampling/kappa_samples_bin2_last.png){.print-only style="width: 100%; margin: 0;"}
+:::
+
+![](PhD/7_backup/4_fieldlevel/18_sampling/kappa_std_bin2.png){style="width: 100%; margin: 0;"}
+
+::: {}
+<video src="PhD/7_backup/4_fieldlevel/18_sampling/kappa_diff_bin2.mp4" class="screen-only" data-autoplay loop muted playsinline preload="auto" style="display: block; width: 100%; margin: 0;"></video>
+
+![](PhD/7_backup/4_fieldlevel/18_sampling/kappa_diff_bin2_last.png){.print-only style="width: 100%; margin: 0;"}
+:::
+
+[bin 3]{.kw style="font-size: 0.6em; color: #3B6FB6; text-align: right;"}
+
+![](PhD/7_backup/4_fieldlevel/18_sampling/kappa_truth_bin3.png){style="width: 100%; margin: 0;"}
+
+::: {}
+<video src="PhD/7_backup/4_fieldlevel/18_sampling/kappa_samples_bin3.mp4" class="screen-only" data-autoplay loop muted playsinline preload="auto" style="display: block; width: 100%; margin: 0;"></video>
+
+![](PhD/7_backup/4_fieldlevel/18_sampling/kappa_samples_bin3_last.png){.print-only style="width: 100%; margin: 0;"}
+:::
+
+![](PhD/7_backup/4_fieldlevel/18_sampling/kappa_std_bin3.png){style="width: 100%; margin: 0;"}
+
+::: {}
+<video src="PhD/7_backup/4_fieldlevel/18_sampling/kappa_diff_bin3.mp4" class="screen-only" data-autoplay loop muted playsinline preload="auto" style="display: block; width: 100%; margin: 0;"></video>
+
+![](PhD/7_backup/4_fieldlevel/18_sampling/kappa_diff_bin3_last.png){.print-only style="width: 100%; margin: 0;"}
+:::
+
+[]{}
+
+![](PhD/7_backup/4_fieldlevel/18_sampling/cbar_kappa.svg){style="grid-column: span 2; width: 230px; margin: 0 auto;"}
+
+![](PhD/7_backup/4_fieldlevel/18_sampling/cbar_std.svg){style="width: 200px; margin: 0 auto;"}
+
+![](PhD/7_backup/4_fieldlevel/18_sampling/cbar_diff.svg){style="width: 200px; margin: 0 auto;"}
+:::
+
+::: {.nice-table style="--table-size: 0.72em; margin-top: 0.7em;"}
+| MCLMC on one A100: $128^3$ initial conditions and $(\Omega_c, \sigma_8)$ | Wall time |
+|:--|--:|
+| Compiling the tuning step | 12 min |
+| Tuning the step size and momentum decoherence: 300 steps | 1 h 32 min |
+| Compiling the sampler | 1.5 min |
+| Sampling: 10 batches of 10 draws, one draw every 5 steps | 15.5 min per batch |
+| **Total** | **≈ 4 h 20 min** |
+:::
+
+## Field-level posterior: starlet $\ell_1$ norm {visibility="uncounted"}
+
+::: {.grid .bare style="--cols: 110px 600px; --gap: 10px; --row-gap: 2px; --align: center; justify-content: center; margin-top: 0.2em;"}
+[bin 2<br/>ℓ₁ norm]{.kw style="font-size: 0.6em; color: #C2560A; text-align: right;"}
+
+::: {}
+<video src="PhD/7_backup/4_fieldlevel/18_sampling/starlet_l1_bin2.mp4" class="screen-only" data-autoplay loop muted playsinline preload="auto" style="display: block; width: 600px; margin: 0;"></video>
+
+![](PhD/7_backup/4_fieldlevel/18_sampling/starlet_l1_bin2_last.png){.print-only style="width: 600px; margin: 0;"}
+:::
+
+[bin 2<br/>draw − truth]{.kw style="font-size: 0.6em; color: #C2560A; text-align: right;"}
+
+::: {}
+<video src="PhD/7_backup/4_fieldlevel/18_sampling/starlet_resid_bin2.mp4" class="screen-only" data-autoplay loop muted playsinline preload="auto" style="display: block; width: 600px; margin: 0;"></video>
+
+![](PhD/7_backup/4_fieldlevel/18_sampling/starlet_resid_bin2_last.png){.print-only style="width: 600px; margin: 0;"}
+:::
+
+[bin 3<br/>ℓ₁ norm]{.kw style="font-size: 0.6em; color: #3B6FB6; text-align: right;"}
+
+::: {}
+<video src="PhD/7_backup/4_fieldlevel/18_sampling/starlet_l1_bin3.mp4" class="screen-only" data-autoplay loop muted playsinline preload="auto" style="display: block; width: 600px; margin: 0;"></video>
+
+![](PhD/7_backup/4_fieldlevel/18_sampling/starlet_l1_bin3_last.png){.print-only style="width: 600px; margin: 0;"}
+:::
+
+[bin 3<br/>draw − truth]{.kw style="font-size: 0.6em; color: #3B6FB6; text-align: right;"}
+
+::: {}
+<video src="PhD/7_backup/4_fieldlevel/18_sampling/starlet_resid_bin3.mp4" class="screen-only" data-autoplay loop muted playsinline preload="auto" style="display: block; width: 600px; margin: 0;"></video>
+
+![](PhD/7_backup/4_fieldlevel/18_sampling/starlet_resid_bin3_last.png){.print-only style="width: 600px; margin: 0;"}
+:::
+:::
+
+## Cosmology-only inference {visibility="uncounted"}
+
+:::: {.row .flat .bare style="--gap: 40px; --justify: center; margin-top: 0.3em;"}
+![](PhD/7_backup/4_fieldlevel/18_sampling/posterior_nb17.svg){style="height: 480px; flex: none; margin: 0;"}
+
+::: {.nice-table style="--table-size: 0.8em; flex: none;"}
+| NUTS, initial conditions at the truth | |
+|:--|--:|
+| Warmup | 100 iterations |
+| Sampling | 10 batches of 10 draws |
+| $\Omega_c$ | $0.2603 \pm 0.0013$ (truth 0.2607) |
+| $\sigma_8$ | $0.8102 \pm 0.0025$ (truth 0.8102) |
+| **Wall time** | **4 h 56 min** |
+:::
+::::
+
+
+# Backup: Numerical and technical details {visibility="uncounted"}
+
+## Distributed Fourier transform {visibility="uncounted"}
+
+![](PhD/7_backup/5_numerical/02_distributed/jaxdecomp_fft.svg){fig-align="center" height="540px" style="margin-top: 0.4em;"}
+
+## Distributed transpositions {visibility="uncounted"}
+
+![](PhD/7_backup/5_numerical/02_distributed/decomp2d.gif){fig-align="center" height="540px" style="margin-top: 0.4em;"}
+
+## Halo exchange {visibility="uncounted"}
+
+<video src="PhD/7_backup/5_numerical/03_halo_exchange/halo_exchange.mp4" class="screen-only" data-autoplay loop muted playsinline preload="auto" style="display: block; width: 1000px; max-width: none; margin: 4.5em auto 0;"></video>
+
+![](PhD/7_backup/5_numerical/03_halo_exchange/halo_exchange_last.png){.print-only fig-align="center" width="1000px" style="margin-top: 4.5em;"}
+
+
+## Particle mesh against moving mesh {visibility="uncounted"}
+
+::: {.absolute .bare top=-12 right=0 style="display: flex; align-items: center; gap: 10px;"}
+![](PhD/5_contribution/compsep/12_selection/jean_zay_logo.png){height="58px"}
+
+[Jean Zay, IDRIS<br/>NVIDIA H100 GPUs]{style="font-size: 0.55em; line-height: 1.25; color: #2E2E2E;"}
+:::
+
+![](PhD/7_backup/5_numerical/05_moving_mesh/moving_mesh_scaling.svg){fig-align="center" width="1000px" style="margin-top: 0.3em;"}
+

@@ -1,0 +1,7 @@
+/.quarto/
+/site_libs/
+/index.html
+/search.json
+.cache
+
+**/*.quarto_ipynb

@@ -25,6 +25,7 @@ listing:
     image-height: "200px"
     fields: [image, date, title, subtitle]
     contents:
+        - "2026_12_Euclid"
         - "2025_11_LSST"
         - "2024_11_CoPhy"
         - "2024_06_LSST_FR"
