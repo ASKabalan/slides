@@ -25,7 +25,7 @@ logos:
 image: "PhD/5_contribution/fli/01_pipeline/pipeline.svg"
 date: "December 2026"
 date-format: "MMMM YYYY"
-footer: "Wassim Kabalan - Euclid Consortium - Université Paris Cité APC/CNRS"
+footer: "Wassim Kabalan - Euclid Consortium - Université Paris Cité APC/CNRS - 14/12"
 
 format:
   revealjs:
